@@ -135,7 +135,7 @@
             border: none;
         }
 
-        <style>.accordion-button:not(.collapsed) {
+        .accordion-button:not(.collapsed) {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
@@ -153,7 +153,6 @@
             border-radius: 12px !important;
             overflow: hidden;
         }
-    </style>
     </style>
 
     <div class="container-fluid px-4">
@@ -485,6 +484,113 @@
             </div>
         </div>
 
+        <!-- ========== REKAPITULASI NILAI AKHIR SIDANG SKRIPSI (DISISIPKAN) ========== -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header-custom">
+                        <h5 class="mb-0"><i class="bi bi-trophy-fill me-2"></i>Rekapitulasi Nilai Akhir Sidang Skripsi
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if ($nilaiAkhirSkripsi)
+                            <div class="alert alert-success mb-4">
+                                <div class="row text-center">
+                                    <div class="col-md-6">
+                                        <strong>Nilai Akhir</strong>
+                                        <h2 class="mb-0">{{ number_format($nilaiAkhirSkripsi->nilai_akhir, 2) }}</h2>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Huruf Mutu</strong>
+                                        <h2 class="mb-0">{{ $nilaiAkhirSkripsi->huruf_mutu }}</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Dosen Penguji</th>
+                                        <th>Bobot</th>
+                                        <th>Nilai yang Diberikan</th>
+                                        <th>Kontribusi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @php $totalKontribusi = 0; @endphp
+                                    @foreach ($feedbackPerDosenSkripsi as $index => $feedback)
+                                        @php
+                                            $bobot = $feedback->bobot ?? 30;
+                                            $nilaiAkhirPenguji = $feedback->nilai_akhir ?? 0;
+                                            $kontribusi = ($nilaiAkhirPenguji * $bobot) / 100;
+                                            $totalKontribusi += $kontribusi;
+                                        @endphp
+                                        <tr>
+                                            <td class="text-center">{{ $loop->iteration }}</td>
+                                            <td>{{ $feedback->nama_dosen }}</td>
+                                            <td class="text-center">{{ $bobot }}%</td>
+                                            <td class="text-center">{{ number_format($nilaiAkhirPenguji, 2) }}</td>
+                                            <td class="text-center">{{ number_format($kontribusi, 2) }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-sm btn-outline-info"
+                                                        onclick="showDetailFeedback({{ $feedback->id }})">
+                                                        <i class="bi bi-chat-dots"></i> Detail Feedback
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                                        onclick="showDetailPenilaian({{ $feedback->id }})">
+                                                        <i class="bi bi-clipboard-check"></i> Detail Nilai
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot class="table-secondary">
+                                    <tr>
+                                        <td colspan="4" class="text-end"><strong>TOTAL NILAI AKHIR</strong></td>
+                                        <td colspan="2" class="text-center">
+                                            <strong>{{ number_format($totalKontribusi, 2) }}</strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        @if ($nilaiAkhirSkripsi)
+                            <div class="mt-3 alert alert-info">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Keterangan Huruf Mutu:</strong>
+                                        <ul class="mb-0 mt-1 small">
+                                            <li>A ( > 79.50 )</li>
+                                            <li>A- ( 75.50 – 79.50 )</li>
+                                            <li>B+ ( 71.50 – 75.49 )</li>
+                                            <li>B ( 67.50 – 71.49 )</li>
+                                            <li>B- ( 63.50 – 67.49 )</li>
+                                            <li>C+ ( 59.50 – 63.49 )</li>
+                                            <li>C ( 55.50 – 59.49 )</li>
+                                            <li>D ( 44.01 – 55.49 )</li>
+                                            <li>E ( ≤ 44.00 )</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6 text-md-end">
+                                        <button class="btn btn-primary" onclick="window.print()">
+                                            <i class="bi bi-printer"></i> Cetak Hasil
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Riwayat Pendaftaran -->
         <div class="row mb-4">
             <div class="col-md-6">
@@ -728,4 +834,163 @@
             </div>
         </div>
     </div>
+
+    <!-- ========== MODAL ========== -->
+    <!-- Modal Detail Feedback -->
+    <div class="modal fade" id="modalDetailFeedback" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-chat-dots me-2"></i>Detail Feedback Dosen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalFeedbackBody">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Penilaian -->
+    <div class="modal fade" id="modalDetailPenilaian" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i>Detail Penilaian Sidang Skripsi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalPenilaianBody">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
+
+<!-- ========== JAVASCRIPT UNTUK MODAL ========== -->
+<script>
+    // Show Detail Feedback
+    function showDetailFeedback(feedbackId) {
+        const modal = new bootstrap.Modal(document.getElementById('modalDetailFeedback'));
+        const modalBody = document.getElementById('modalFeedbackBody');
+
+        modal.show();
+        modalBody.innerHTML =
+            '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+        fetch(`/mahasiswa/feedback/${feedbackId}/detail`)
+            .then(response => response.json())
+            .then(data => {
+                let html = `
+                    <div class="feedback-detail">
+                        <div class="alert alert-info">
+                            <strong>Dosen:</strong> ${data.nama_dosen}<br>
+                            <strong>Tanggal Feedback:</strong> ${data.created_at}<br>
+                            <strong>Rekomendasi:</strong> 
+                            <span class="badge bg-${data.rekomendasi_class}">${data.rekomendasi_text}</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Komponen</th>
+                                        <th>Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td><strong>BAGIAN DEPAN</strong></td><td>${data.catatan_bagian_depan || '-'}</td></tr>
+                                    <tr><td>2</td><td><strong>BAB I (Pendahuluan)</strong></td><td>${data.catatan_bab1 || '-'}</td></tr>
+                                    <tr><td>3</td><td><strong>BAB II (Landasan Teoritis)</strong></td><td>${data.catatan_bab2 || '-'}</td></tr>
+                                    <tr><td>4</td><td><strong>BAB III (Metode Penelitian)</strong></td><td>${data.catatan_bab3 || '-'}</td></tr>
+                                    <tr><td>5</td><td><strong>BAB IV (Hasil dan Pembahasan)</strong></td><td>${data.catatan_bab4 || '-'}</td></tr>
+                                    <tr><td>6</td><td><strong>BAB V (Kesimpulan dan Saran)</strong></td><td>${data.catatan_bab5 || '-'}</td></tr>
+                                    <tr><td>7</td><td><strong>DAFTAR PUSTAKA</strong></td><td>${data.catatan_daftar_pustaka || '-'}</td></tr>
+                                    <tr><td>8</td><td><strong>PRESENTASI</strong></td><td>${data.catatan_presentasi || '-'}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Catatan Perbaikan Umum:</strong>
+                            <p class="mt-1">${data.catatan_perbaikan || '-'}</p>
+                        </div>
+                        ${data.file_catatan ? `<div class="mt-2"><a href="${data.file_catatan_url}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i> Download File Catatan</a></div>` : ''}
+                    </div>
+                `;
+                modalBody.innerHTML = html;
+            })
+            .catch(error => {
+                modalBody.innerHTML = '<div class="alert alert-danger">Gagal memuat data feedback.</div>';
+            });
+    }
+
+    // Show Detail Penilaian
+    function showDetailPenilaian(feedbackId) {
+        const modal = new bootstrap.Modal(document.getElementById('modalDetailPenilaian'));
+        const modalBody = document.getElementById('modalPenilaianBody');
+
+        modal.show();
+        modalBody.innerHTML =
+            '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+        fetch(`/mahasiswa/penilaian/${feedbackId}/detail`)
+            .then(response => response.json())
+            .then(data => {
+                let html = `
+                    <div class="penilaian-detail">
+                        <div class="alert alert-success">
+                            <strong>Dosen:</strong> ${data.nama_dosen_penguji}<br>
+                            <strong>Bobot:</strong> ${data.bobot}%<br>
+                            <strong>Nilai Akhir:</strong> ${data.nilai_akhir}<br>
+                            <strong>Jumlah:</strong> ${data.jumlah}
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Aspek Penilaian</th>
+                                        <th>Bobot</th>
+                                        <th>Nilai</th>
+                                        <th>Jumlah</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1</td><td>Fenomena</td><td class="text-center">2</td><td class="text-center">${data.nilai_fenomena || 0}</td><td class="text-center">${(data.nilai_fenomena || 0) * 2}</td></tr>
+                                    <tr><td>2</td><td>Variabel</td><td class="text-center">2</td><td class="text-center">${data.nilai_variabel || 0}</td><td class="text-center">${(data.nilai_variabel || 0) * 2}</td></tr>
+                                    <tr><td>3</td><td>Teori dan metode</td><td class="text-center">2</td><td class="text-center">${data.nilai_teori_metode || 0}</td><td class="text-center">${(data.nilai_teori_metode || 0) * 2}</td></tr>
+                                    <tr><td>4</td><td>Alat ukur</td><td class="text-center">1</td><td class="text-center">${data.nilai_alat_ukur || 0}</td><td class="text-center">${data.nilai_alat_ukur || 0}</td></tr>
+                                    <tr><td>5</td><td>Analisis</td><td class="text-center">1</td><td class="text-center">${data.nilai_analisis || 0}</td><td class="text-center">${data.nilai_analisis || 0}</td></tr>
+                                    <tr><td>6</td><td>Simpulan saran</td><td class="text-center">1</td><td class="text-center">${data.nilai_simpulan_saran || 0}</td><td class="text-center">${data.nilai_simpulan_saran || 0}</td></tr>
+                                    <tr><td>7</td><td>Presentasi</td><td class="text-center">1</td><td class="text-center">${data.nilai_presentasi || 0}</td><td class="text-center">${data.nilai_presentasi || 0}</td></tr>
+                                </tbody>
+                                <tfoot class="table-secondary">
+                                    <tr><td colspan="4" class="text-end"><strong>TOTAL</strong></td><td class="text-center"><strong>${data.jumlah || 0}</strong></td></tr>
+                                    <tr><td colspan="4" class="text-end"><strong>RATA-RATA</strong></td><td class="text-center"><strong>${data.nilai_akhir || 0}</strong></td></tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        ${data.catatan ? `<div class="mt-3"><strong>Catatan:</strong><p>${data.catatan}</p></div>` : ''}
+                    </div>
+                `;
+                modalBody.innerHTML = html;
+            })
+            .catch(error => {
+                modalBody.innerHTML = '<div class="alert alert-danger">Dosen penguji belum memberikan nilai</div>';
+            });
+    }
+</script>

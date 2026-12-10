@@ -9,6 +9,7 @@ use App\Models\PenilaianSkripsi;
 use App\Models\RekapitulasiNilaiSkripsi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class PenilaianController extends Controller
@@ -135,20 +136,23 @@ class PenilaianController extends Controller
             abort(403, 'Data dosen tidak ditemukan. Silakan hubungi admin.');
         }
 
-        \Log::info('Show penilaian - Parameter ID: ' . $id);
-        \Log::info('Dosen login: ' . $dosen->name . ' (ID: ' . $dosen->id . ')');
+        $dosenId = $dosen->id;
+
+        Log::info('Show penilaian - Parameter ID: ' . $id);
+        Log::info('Dosen login: ' . $dosen->name . ' (ID: ' . $dosen->id . ')');
 
         // Cari penilaian berdasarkan jadwal_skripsi_id
         $penilaian = PenilaianSkripsi::where('jadwal_skripsi_id', $id)
+            ->where('dosen_id', $dosenId)
             ->with(['jadwal.pendaftaran.mahasiswa.user', 'jadwal.penguji1', 'jadwal.penguji2', 'jadwal.penguji3'])
             ->first();
 
-        \Log::info('Penilaian ditemukan: ' . ($penilaian ? 'Ya' : 'Tidak'));
+        Log::info('Penilaian ditemukan: ' . ($penilaian ? 'Ya' : 'Tidak'));
 
         if (!$penilaian) {
             // Jika tidak ditemukan, coba berdasarkan ID penilaian langsung
             $penilaian = PenilaianSkripsi::find($id);
-            \Log::info('Pencarian berdasarkan ID penilaian: ' . ($penilaian ? 'Ditemukan' : 'Tidak ditemukan'));
+            Log::info('Pencarian berdasarkan ID penilaian: ' . ($penilaian ? 'Ditemukan' : 'Tidak ditemukan'));
         }
 
         if (!$penilaian) {

@@ -39,8 +39,9 @@
                         <!-- Dosen Penguji 1 (Pembimbing) - menggunakan ID -->
                         <div class="col-md-6 mb-3">
                             <label>Dosen Penguji 1 (Pembimbing) <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" value="{{ $jadwal->pendaftaran->dosen_pembimbing }}"
-                                readonly disabled>
+                            <input type="text" class="form-control"
+                                value="{{ $pendaftaran->dosen_pembimbing ?? $pendaftaran->dosenPembimbing->name }}" readonly
+                                disabled>
                             <small class="text-muted">Dosen Pembimbing mahasiswa ini</small>
                         </div>
 

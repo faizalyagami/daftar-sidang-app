@@ -108,6 +108,8 @@ Route::middleware(['auth'])->prefix('mahasiswa')->name('mahasiswa.')->group(func
     Route::get('/metodologi/{id}', [MahasiswaController::class, 'showMetodologi'])->name('show-metodologi');
     Route::get('/edit-skripsi/{id}', [MahasiswaController::class, 'editSkripsi'])->name('edit-skripsi');
     Route::put('/update-skripsi/{id}', [MahasiswaController::class, 'updateSkripsi'])->name('update-skripsi');
+    Route::get('/feedback/{id}/detail', [MahasiswaController::class, 'detailFeedback'])->name('mahasiswa.detail.feedback');
+    Route::get('/penilaian/{id}/detail', [MahasiswaController::class, 'detailPenilaian'])->name('mahasiswa.detail.penilaian');
 });
 
 Route::middleware(['auth'])->group(function () {

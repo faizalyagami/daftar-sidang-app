@@ -9,7 +9,9 @@ use App\Models\PendaftaranMetodologi;
 use App\Models\DokumenSkripsi;
 use App\Models\DokumenMetodologi;
 use App\Models\Dosen;
+use App\Models\FeedbackSkripsi;
 use App\Models\Notification;
+use App\Models\PenilaianSkripsi;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -488,5 +490,70 @@ class MahasiswaController extends Controller
         }
 
         return view('mahasiswa.show-metodologi', compact('pendaftaran'));
+    }
+    public function detailFeedback($id)
+    {
+        $feedback = FeedbackSkripsi::with('dosen')->findOrFail($id);
+
+        // Pastikan feedback milik mahasiswa yang login
+        $jadwal = $feedback->jadwal;
+        $pendaftaran = $jadwal->pendaftaran;
+
+        if ($pendaftaran->mahasiswa_id != Auth::user()->mahasiswa->id) {
+            abort(403);
+        }
+
+        $rekomendasiMap = [
+            'layak' => ['text' => 'Layak Sidang', 'class' => 'success'],
+            'perbaikan_minor' => ['text' => 'Perbaikan Minor', 'class' => 'warning'],
+            'perbaikan_mayor' => ['text' => 'Perbaikan Mayor', 'class' => 'danger'],
+            'tidak_layak' => ['text' => 'Tidak Layak Sidang', 'class' => 'dark'],
+        ];
+
+        return response()->json([
+            'nama_dosen' => $feedback->nama_dosen,
+            'created_at' => $feedback->created_at->format('d F Y H:i'),
+            'rekomendasi_text' => $rekomendasiMap[$feedback->rekomendasi]['text'] ?? $feedback->rekomendasi,
+            'rekomendasi_class' => $rekomendasiMap[$feedback->rekomendasi]['class'] ?? 'secondary',
+            'catatan_bagian_depan' => $feedback->catatan_bagian_depan,
+            'catatan_bab1' => $feedback->catatan_bab1,
+            'catatan_bab2' => $feedback->catatan_bab2,
+            'catatan_bab3' => $feedback->catatan_bab3,
+            'catatan_bab4' => $feedback->catatan_bab4,
+            'catatan_bab5' => $feedback->catatan_bab5,
+            'catatan_daftar_pustaka' => $feedback->catatan_daftar_pustaka,
+            'catatan_presentasi' => $feedback->catatan_presentasi,
+            'catatan_perbaikan' => $feedback->catatan_perbaikan,
+            'file_catatan' => $feedback->file_catatan,
+            'file_catatan_url' => $feedback->file_catatan ? Storage::url($feedback->file_catatan) : null,
+        ]);
+    }
+
+    public function detailPenilaian($id)
+    {
+        $penilaian = PenilaianSkripsi::findOrFail($id);
+
+        // Pastikan penilaian milik mahasiswa yang login
+        $jadwal = $penilaian->jadwal;
+        $pendaftaran = $jadwal->pendaftaran;
+
+        if ($pendaftaran->mahasiswa_id != Auth::user()->mahasiswa->id) {
+            abort(403);
+        }
+
+        return response()->json([
+            'nama_dosen_penguji' => $penilaian->nama_dosen_penguji,
+            'bobot' => $penilaian->bobot,
+            'nilai_fenomena' => $penilaian->nilai_fenomena,
+            'nilai_variabel' => $penilaian->nilai_variabel,
+            'nilai_teori_metode' => $penilaian->nilai_teori_metode,
+            'nilai_alat_ukur' => $penilaian->nilai_alat_ukur,
+            'nilai_analisis' => $penilaian->nilai_analisis,
+            'nilai_simpulan_saran' => $penilaian->nilai_simpulan_saran,
+            'nilai_presentasi' => $penilaian->nilai_presentasi,
+            'jumlah' => $penilaian->jumlah,
+            'nilai_akhir' => $penilaian->nilai_akhir,
+            'catatan' => $penilaian->catatan,
+        ]);
     }
 }
