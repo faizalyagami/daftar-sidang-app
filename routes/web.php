@@ -80,6 +80,10 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::delete('/metodologi/destroy/{id}', [JadwalController::class, 'destroyMetodologi'])->name('metodologi.destroy');
         Route::get('/export-skripsi', [JadwalController::class, 'exportSkripsi'])->name('jadwal.export-skripsi');
         Route::get('/export-metodologi', [JadwalController::class, 'exportMetodologi'])->name('jadwal.export-metodologi');
+        Route::get('/export-template-skripsi', [JadwalController::class, 'exportTemplateSkripsi'])
+            ->name('export-template-skripsi');
+        Route::post('/import-skripsi', [JadwalController::class, 'importSkripsi'])
+            ->name('import-skripsi');
     });
 });
 

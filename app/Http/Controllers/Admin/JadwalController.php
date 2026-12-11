@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exports\JadwalMetodologiExport;
 use App\Exports\JadwalSkripsiExport;
+use App\Exports\JadwalSkripsiTemplateExport;
 use App\Http\Controllers\Controller;
+use App\Imports\JadwalSkripsiImport;
 use App\Models\Dosen;
 use App\Models\PendaftaranSkripsi;
 use App\Models\PendaftaranMetodologi;
 use App\Models\JadwalSkripsi;
 use App\Models\JadwalMetodologi;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Facades\Excel;
 
 class JadwalController extends Controller
 {
@@ -176,5 +178,59 @@ class JadwalController extends Controller
     {
         $jadwal = JadwalMetodologi::with('pendaftaran.mahasiswa.user')->get();
         return Excel::download(new JadwalMetodologiExport($jadwal), 'jadwal_metodologi.xlsx');
+    }
+
+    /**
+     * Download template Excel untuk import jadwal sidang skripsi.
+     */
+    public function exportTemplateSkripsi()
+    {
+        $belumDijadwalkan = PendaftaranSkripsi::where('status', 'approved')
+            ->whereDoesntHave('jadwal')
+            ->count();
+
+        if ($belumDijadwalkan === 0) {
+            return redirect()->route('admin.jadwal.index')
+                ->with('warning', 'Semua mahasiswa yang approved sudah memiliki jadwal. Tidak ada data untuk diexport.');
+        }
+
+        return Excel::download(
+            new JadwalSkripsiTemplateExport,
+            'template_jadwal_skripsi_' . now()->format('Ymd_His') . '.xlsx'
+        );
+    }
+
+    /**
+     * Import jadwal sidang skripsi dari file Excel yang sudah diisi admin.
+     */
+    public function importSkripsi(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+        ], [
+            'file.required' => 'File wajib dipilih.',
+            'file.mimes'    => 'Format file harus xlsx, xls, atau csv.',
+            'file.max'      => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $import = new JadwalSkripsiImport;
+
+        try {
+            Excel::import($import, $request->file('file'));
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.jadwal.index')
+                ->with('error', 'Gagal membaca file: ' . $e->getMessage());
+        }
+
+        $msg    = "Import selesai. Berhasil: {$import->successCount}, Dilewati: {$import->skipCount}.";
+        $status = $import->successCount > 0 ? 'success' : 'warning';
+
+        $redirect = redirect()->route('admin.jadwal.index')->with($status, $msg);
+
+        if (!empty($import->errors)) {
+            $redirect->with('import_errors', $import->errors);
+        }
+
+        return $redirect;
     }
 }

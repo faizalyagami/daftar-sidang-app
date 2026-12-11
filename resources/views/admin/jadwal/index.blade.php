@@ -20,8 +20,29 @@
                         <div class="card">
                             <div class="card-header-custom d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">Daftar Mahasiswa yang Layak Sidang</h5>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('admin.jadwal.export-template-skripsi') }}"
+                                        class="btn btn-success btn-sm">
+                                        <i class="bi bi-download"></i> Download Template Excel
+                                    </a>
+                                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                        data-bs-target="#importJadwalModal">
+                                        <i class="bi bi-upload"></i> Import Jadwal
+                                    </button>
+                                </div>
                             </div>
                             <div class="card-body">
+                                {{-- Notifikasi hasil import --}}
+                                @if (session('import_errors'))
+                                    <div class="alert alert-warning">
+                                        <strong><i class="bi bi-exclamation-triangle me-1"></i> Catatan Import:</strong>
+                                        <ul class="mb-0 mt-2">
+                                            @foreach (session('import_errors') as $err)
+                                                <li>{{ $err }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
                                 <div class="table-responsive">
                                     <table class="table table-hover">
                                         <thead>
@@ -200,6 +221,51 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+    {{-- Modal Import Jadwal --}}
+    <div class="modal fade" id="importJadwalModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <form action="{{ route('admin.jadwal.import-skripsi') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-upload me-1"></i> Import Jadwal Sidang Skripsi
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info small mb-3">
+                            <strong>Petunjuk:</strong>
+                            <ul class="mb-0 mt-1">
+                                <li>Download template terlebih dahulu, lalu isi kolom jadwal.</li>
+                                <li><b>Tanggal Sidang</b> → format <code>dd/mm/yyyy</code> (contoh:
+                                    <code>25/12/2026</code>).</li>
+                                <li><b>Waktu Mulai/Selesai</b> → format <code>HH:MM</code> (contoh: <code>08:30</code>).
+                                </li>
+                                <li><b>Dosen Penguji 2 & 3</b> → tulis <b>nama lengkap dosen</b> sesuai database.</li>
+                                <li>Baris dengan NPM kosong akan diabaikan otomatis.</li>
+                                <li>Baris yang jadwalnya sudah ada / nama dosen tidak dikenali akan dilewati (dicatat
+                                    sebagai catatan).</li>
+                            </ul>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">File Excel</label>
+                            <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required>
+                            @error('file')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload"></i> Upload &amp; Import
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 @endsection
