@@ -78,7 +78,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::get('/metodologi/edit/{id}', [JadwalController::class, 'editMetodologi'])->name('metodologi.edit');
         Route::put('/metodologi/update/{id}', [JadwalController::class, 'updateMetodologi'])->name('metodologi.update');
         Route::delete('/metodologi/destroy/{id}', [JadwalController::class, 'destroyMetodologi'])->name('metodologi.destroy');
-        Route::get('/export-skripsi', [JadwalController::class, 'exportSkripsi'])->name('jadwal.export-skripsi');
+        Route::get('/export-skripsi', [JadwalController::class, 'exportSkripsi'])->name('export-skripsi');
         Route::get('/export-metodologi', [JadwalController::class, 'exportMetodologi'])->name('jadwal.export-metodologi');
         Route::get('/export-template-skripsi', [JadwalController::class, 'exportTemplateSkripsi'])
             ->name('export-template-skripsi');

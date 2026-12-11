@@ -21,6 +21,9 @@
                             <div class="card-header-custom d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">Daftar Mahasiswa yang Layak Sidang</h5>
                                 <div class="d-flex gap-2">
+                                    <a href="{{ route('admin.jadwal.export-skripsi') }}" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-file-earmark-excel"></i> Export Jadwal Terisi
+                                    </a>
                                     <a href="{{ route('admin.jadwal.export-template-skripsi') }}"
                                         class="btn btn-success btn-sm">
                                         <i class="bi bi-download"></i> Download Template Excel
@@ -241,7 +244,8 @@
                             <ul class="mb-0 mt-1">
                                 <li>Download template terlebih dahulu, lalu isi kolom jadwal.</li>
                                 <li><b>Tanggal Sidang</b> → format <code>dd/mm/yyyy</code> (contoh:
-                                    <code>25/12/2026</code>).</li>
+                                    <code>25/12/2026</code>).
+                                </li>
                                 <li><b>Waktu Mulai/Selesai</b> → format <code>HH:MM</code> (contoh: <code>08:30</code>).
                                 </li>
                                 <li><b>Dosen Penguji 2 & 3</b> → tulis <b>nama lengkap dosen</b> sesuai database.</li>

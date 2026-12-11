@@ -170,8 +170,10 @@ class JadwalController extends Controller
 
     public function exportSkripsi()
     {
-        $jadwal = JadwalSkripsi::with('pendaftaran.mahasiswa.user')->get();
-        return Excel::download(new JadwalSkripsiExport($jadwal), 'jadwal_skripsi.xlsx');
+        return Excel::download(
+            new JadwalSkripsiExport,
+            'jadwal_sidang_skripsi_' . now()->format('Ymd_His') . '.xlsx'
+        );
     }
 
     public function exportMetodologi()
