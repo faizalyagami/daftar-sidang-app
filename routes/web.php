@@ -6,6 +6,7 @@ use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReviewerController;
 use App\Http\Controllers\Admin\AcademicPeriodController;
+use App\Http\Controllers\Admin\GelombangController;
 use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Dosen\DashboardController;
 use App\Http\Controllers\Dosen\PenilaianController;
@@ -63,6 +64,10 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::post('/users/{id}/reset-password', [AdminController::class, 'resetPassword'])->name('users.reset-password');
     Route::get('/reviewers/stats', [AdminController::class, 'reviewerStats'])->name('reviewers.stats');
     Route::get('/mahasiswa/{id}/periods', [AdminController::class, 'getMahasiswaPeriods'])->name('admin.mahasiswa.periods');
+
+    // Route::resource('gelombang', GelombangController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('gelombang', GelombangController::class)->except(['create', 'show', 'edit']);
+    Route::post('/gelombang/{id}/toggle-active', [GelombangController::class, 'toggleActive'])->name('gelombang.toggle-active');
 
     Route::prefix('jadwal')->name('jadwal.')->group(function () {
         Route::get('/', [JadwalController::class, 'index'])->name('index');

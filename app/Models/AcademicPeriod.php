@@ -44,6 +44,11 @@ class AcademicPeriod extends Model
         return 'Semester Belum Diatur';
     }
 
+    public function getNameAttribute()
+    {
+        return $this->semester . ' - ' . $this->tahun_akademik;
+    }
+
     // Get current period for form display
     public static function getCurrentPeriod()
     {

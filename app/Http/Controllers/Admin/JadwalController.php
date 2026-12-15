@@ -7,7 +7,9 @@ use App\Exports\JadwalSkripsiExport;
 use App\Exports\JadwalSkripsiTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\JadwalSkripsiImport;
+use App\Models\AcademicPeriod;
 use App\Models\Dosen;
+use App\Models\Gelombang;
 use App\Models\PendaftaranSkripsi;
 use App\Models\PendaftaranMetodologi;
 use App\Models\JadwalSkripsi;
@@ -18,23 +20,72 @@ use Maatwebsite\Excel\Facades\Excel;
 class JadwalController extends Controller
 {
     // Daftar pendaftaran yang statusnya approved (lanjut sidang/ujian)
-    public function index()
+    public function index(Request $request)
     {
-        $skripsi = PendaftaranSkripsi::with('mahasiswa.user', 'jadwal')
-            ->where('status', 'approved')
+        // 1. Query Skripsi
+        $querySkripsi = PendaftaranSkripsi::with('mahasiswa.user', 'jadwal', 'gelombang', 'academicPeriod')
+            ->where('status', 'approved');
+
+        // Filter Periode
+        if ($request->filled('academic_period_id')) {
+            $querySkripsi->where('academic_period_id', $request->academic_period_id);
+        }
+
+        // Filter Gelombang
+        if ($request->filled('gelombang_id')) {
+            $querySkripsi->where('gelombang_id', $request->gelombang_id);
+        }
+
+        // Filter Status Jadwal (Terjadwal / Belum)
+        if ($request->filled('status_jadwal')) {
+            if ($request->status_jadwal == 'belum') {
+                $querySkripsi->whereDoesntHave('jadwal');
+            } elseif ($request->status_jadwal == 'terjadwal') {
+                $querySkripsi->whereHas('jadwal');
+            }
+        }
+
+        $skripsi = $querySkripsi->get()
+            ->sortBy(function ($item) {
+                return $item->jadwal ? 1 : 0;
+            })
+            ->values();
+
+        $queryMetodologi = PendaftaranMetodologi::with('mahasiswa.user', 'jadwal')
+            ->where('status', 'approved');
+
+        if ($request->filled('status_jadwal')) {
+            if ($request->status_jadwal == 'belum') {
+                $queryMetodologi->whereDoesntHave('jadwal');
+            } elseif ($request->status_jadwal == 'terjadwal') {
+                $queryMetodologi->whereHas('jadwal');
+            }
+        }
+
+        $metodologi = $queryMetodologi->get()
+            ->sortBy(function ($item) {
+                return $item->jadwal ? 1 : 0;
+            })
+            ->values();
+
+        // 3. Data untuk Dropdown Filter
+        $periods = AcademicPeriod::orderBy('tahun_akademik', 'desc')
+            ->orderBy('semester', 'desc')
             ->get();
-        $metodologi = PendaftaranMetodologi::with('mahasiswa.user', 'jadwal')
-            ->where('status', 'approved')
-            ->get();
-        return view('admin.jadwal.index', compact('skripsi', 'metodologi'));
+
+        $gelombangs = Gelombang::orderBy('name')->get();
+
+        return view('admin.jadwal.index', compact('skripsi', 'metodologi', 'periods', 'gelombangs'));
     }
 
-    // Form tambah jadwal skripsi
     public function createSkripsi($id)
     {
         $pendaftaran = PendaftaranSkripsi::with('mahasiswa.user')->findOrFail($id);
         $dosens = Dosen::active()->orderBy('name')->get();
-        return view('admin.jadwal.create-skripsi', compact('pendaftaran', 'dosens'));
+        $gelombangs = Gelombang::where('is_active', true)
+            ->orderBy('id', 'asc')
+            ->get();
+        return view('admin.jadwal.create-skripsi', compact('pendaftaran', 'dosens', 'gelombangs'));
     }
 
     public function storeSkripsi(Request $request, $id)
@@ -44,6 +95,7 @@ class JadwalController extends Controller
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required|after:waktu_mulai',
             'ruang' => 'nullable|string',
+            'gelombang_id' => 'required|exists:gelombangs,id',
             'dosen_penguji_1_id' => 'nullable|exists:dosens,id',
             'dosen_penguji_2_id' => 'nullable|exists:dosens,id',
             'dosen_penguji_3_id' => 'nullable|exists:dosens,id',
@@ -55,6 +107,10 @@ class JadwalController extends Controller
         if ($pendaftaran->jadwal) {
             return redirect()->back()->with('error', 'Jadwal sudah ada untuk pendaftaran ini.');
         }
+
+        $pendaftaran->update([
+            'gelombang_id' => $request->gelombang_id,
+        ]);
 
         // Ambil nama dosen untuk kolom teks (opsional, untuk kompatibilitas)
         $dosen1 = Dosen::find($request->dosen_penguji_1_id);
@@ -75,12 +131,10 @@ class JadwalController extends Controller
             'waktu_selesai' => $request->waktu_selesai,
             'ruang' => $request->ruang,
 
-            // Simpan ID (primary)
             'dosen_penguji_1_id' => $penguji1Id,
             'dosen_penguji_2_id' => $request->dosen_penguji_2_id,
             'dosen_penguji_3_id' => $request->dosen_penguji_3_id,
 
-            // Simpan nama (opsional, untuk tampilan jika diperlukan)
             'dosen_penguji_1' => $dosen1 ? $dosen1->name : null,
             'dosen_penguji_2' => $dosen2 ? $dosen2->name : null,
             'dosen_penguji_3' => $dosen3 ? $dosen3->name : null,
@@ -94,7 +148,6 @@ class JadwalController extends Controller
             ->with('success', 'Jadwal sidang skripsi berhasil ditambahkan.');
     }
 
-    // Form tambah jadwal metodologi (sama)
     public function createMetodologi($id)
     {
         $pendaftaran = PendaftaranMetodologi::with('mahasiswa.user')->findOrFail($id);
@@ -133,34 +186,62 @@ class JadwalController extends Controller
         return redirect()->route('admin.jadwal.index')->with('success', 'Jadwal ujian metodologi berhasil ditambahkan.');
     }
 
-    // Edit jadwal
     public function editSkripsi($id)
     {
-        $jadwal = JadwalSkripsi::with('pendaftaran.mahasiswa.user')->findOrFail($id);
+        $jadwal = JadwalSkripsi::with([
+            'pendaftaran.mahasiswa.user',
+            'pendaftaran.academicPeriod',
+            'pendaftaran.gelombang'
+        ])->findOrFail($id);
+
+        $pendaftaran = $jadwal->pendaftaran;
         $dosens = Dosen::active()->orderBy('name')->get();
-        return view('admin.jadwal.edit-skripsi', compact('jadwal', 'dosens'));
+        $gelombangs = Gelombang::where('is_active', true)->orderBy('id', 'asc')->get();
+        return view('admin.jadwal.edit-skripsi', compact(
+            'jadwal',
+            'pendaftaran',
+            'dosens',
+            'gelombangs'
+        ));
     }
+
+
 
     public function updateSkripsi(Request $request, $id)
     {
-        $jadwal = JadwalSkripsi::findOrFail($id);
         $request->validate([
             'tanggal' => 'required|date',
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required|after:waktu_mulai',
             'ruang' => 'nullable|string',
-            'dosen_penguji_1' => 'nullable|string',
+            'gelombang_id' => 'required|exists:gelombangs,id',
             'dosen_penguji_2' => 'nullable|string',
             'dosen_penguji_3' => 'nullable|string',
             'keterangan' => 'nullable|string',
         ]);
 
-        $jadwal->update($request->all());
+        $jadwal = JadwalSkripsi::with('pendaftaran')->findOrFail($id);
 
-        return redirect()->route('admin.jadwal.index')->with('success', 'Jadwal sidang skripsi berhasil diupdate.');
+        $jadwal->pendaftaran->update([
+            'gelombang_id' => $request->gelombang_id,
+        ]);
+
+        $jadwal->update([
+            'tanggal' => $request->tanggal,
+            'waktu_mulai' => $request->waktu_mulai,
+            'waktu_selesai' => $request->waktu_selesai,
+            'ruang' => $request->ruang,
+            'dosen_penguji_2' => $request->dosen_penguji_2,
+            'dosen_penguji_3' => $request->dosen_penguji_3,
+            'keterangan' => $request->keterangan,
+        ]);
+
+        return redirect()
+            ->route('admin.jadwal.index')
+            ->with('success', 'Jadwal sidang skripsi berhasil diupdate.');
     }
 
-    // Hapus jadwal
+
     public function destroySkripsi($id)
     {
         $jadwal = JadwalSkripsi::findOrFail($id);
@@ -182,9 +263,6 @@ class JadwalController extends Controller
         return Excel::download(new JadwalMetodologiExport($jadwal), 'jadwal_metodologi.xlsx');
     }
 
-    /**
-     * Download template Excel untuk import jadwal sidang skripsi.
-     */
     public function exportTemplateSkripsi()
     {
         $belumDijadwalkan = PendaftaranSkripsi::where('status', 'approved')
@@ -202,9 +280,6 @@ class JadwalController extends Controller
         );
     }
 
-    /**
-     * Import jadwal sidang skripsi dari file Excel yang sudah diisi admin.
-     */
     public function importSkripsi(Request $request)
     {
         $request->validate([

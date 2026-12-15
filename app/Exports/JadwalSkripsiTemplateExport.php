@@ -31,6 +31,8 @@ class JadwalSkripsiTemplateExport implements FromCollection, WithHeadings, WithM
         return [
             'NPM',
             'Nama',
+            'Periode Akademik',
+            'Gelombang',
             'Judul Skripsi',
             'Dosen Pembimbing',
             'Dosen Narasumber',
@@ -49,6 +51,8 @@ class JadwalSkripsiTemplateExport implements FromCollection, WithHeadings, WithM
         return [
             $item->mahasiswa->npm ?? '',
             $item->mahasiswa->user->name ?? '',
+            $item->academicPeriod->name ?? '',
+            $item->gelombang->name ?? '',
             $item->judul_skripsi ?? '',
             $item->dosen_pembimbing ?? '',
             $item->narasumber ?? '',

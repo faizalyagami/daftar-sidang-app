@@ -14,7 +14,7 @@ class JadwalSkripsi extends Model
         'waktu_mulai',
         'waktu_selesai',
         'ruang',
-
+        'gelombang_id',
         'dosen_penguji_1',
         'dosen_penguji_1_id',
 
@@ -121,5 +121,10 @@ class JadwalSkripsi extends Model
     public function penguji3()
     {
         return $this->belongsTo(Dosen::class, 'dosen_penguji_3_id');
+    }
+
+    public function gelombang()
+    {
+        return $this->belongsTo(Gelombang::class, 'gelombang_id');
     }
 }

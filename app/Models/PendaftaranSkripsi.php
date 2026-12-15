@@ -14,6 +14,7 @@ class PendaftaranSkripsi extends Model
     protected $fillable = [
         'mahasiswa_id',
         'academic_period_id',
+        'gelombang_id',
         'judul_skripsi',
         'dosen_pembimbing',
         'dosen_pembimbing_id',
@@ -137,5 +138,10 @@ class PendaftaranSkripsi extends Model
     public function dosenPembimbing()
     {
         return $this->belongsTo(Dosen::class, 'dosen_pembimbing_id');
+    }
+
+    public function gelombang()
+    {
+        return $this->belongsTo(Gelombang::class);
     }
 }

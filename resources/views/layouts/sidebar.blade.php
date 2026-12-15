@@ -96,6 +96,16 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.gelombang*') ? 'active' : '' }}"
+                            href="{{ route('admin.gelombang.index') }}">
+                            <i class="bi bi-layers"></i>
+                            <span>Master Gelombang</span>
+                            @if (request()->routeIs('admin.gelombang*'))
+                                <span class="nav-indicator"></span>
+                            @endif
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('admin.pendaftaran*') ? 'active' : '' }}"
                             href="{{ route('admin.pendaftaran') }}">
                             <i class="bi bi-file-text"></i>

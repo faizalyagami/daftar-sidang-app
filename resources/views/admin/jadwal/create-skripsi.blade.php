@@ -36,6 +36,23 @@
                             <input type="text" name="ruang" class="form-control" placeholder="Contoh: Ruang A.2.1">
                         </div>
 
+                        <div class="col-md-6 mb-3">
+                            <label>Periode Akademik<span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" value="{{ $pendaftaran->academicPeriod->name }}"
+                                readonly disabled>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Gelombang <span class="text-danger">*</span></label>
+                            <select name="gelombang_id" class="form-select" required>
+                                <option value="">-- Pilih Gelombang --</option>
+                                @foreach ($gelombangs as $gelombang)
+                                    <option value="{{ $gelombang->id }}"
+                                        {{ old('gelombang_id', $pendaftaran->gelombang_id ?? '') == $gelombang->id ? 'selected' : '' }}>
+                                        {{ $gelombang->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                         <!-- Dosen Penguji 1 (Pembimbing) - menggunakan ID -->
                         <div class="col-md-6 mb-3">
                             <label>Dosen Penguji 1 (Pembimbing) <span class="text-danger">*</span></label>

@@ -3,6 +3,66 @@
 
 @section('content')
     <div class="container-fluid">
+        {{-- FILTER --}}
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-body">
+                <form action="{{ route('admin.jadwal.index') }}" method="GET" class="row g-3 align-items-end">
+
+                    {{-- Filter Status Jadwal --}}
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Status Jadwal</label>
+                        <select name="status_jadwal" class="form-select">
+                            <option value="">Semua Status</option>
+                            <option value="belum" {{ request('status_jadwal') == 'belum' ? 'selected' : '' }}>Belum
+                                Dijadwalkan</option>
+                            <option value="terjadwal" {{ request('status_jadwal') == 'terjadwal' ? 'selected' : '' }}>Sudah
+                                Terjadwal</option>
+                        </select>
+                    </div>
+
+                    {{-- Filter Periode Akademik --}}
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Periode Akademik</label>
+                        <select name="academic_period_id" class="form-select">
+                            <option value="">Semua Periode</option>
+                            @foreach ($periods as $p)
+                                <option value="{{ $p->id }}"
+                                    {{ request('academic_period_id') == $p->id ? 'selected' : '' }}>
+                                    {{ $p->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Filter Gelombang --}}
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Gelombang (Term)</label>
+                        <select name="gelombang_id" class="form-select">
+                            <option value="">Semua Gelombang</option>
+                            @foreach ($gelombangs as $g)
+                                <option value="{{ $g->id }}"
+                                    {{ request('gelombang_id') == $g->id ? 'selected' : '' }}>
+                                    {{ $g->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Tombol Aksi --}}
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-filter"></i> Terapkan Filter
+                        </button>
+                        @if (request()->hasAny(['status_jadwal', 'academic_period_id', 'gelombang_id']))
+                            <a href="{{ route('admin.jadwal.index') }}" class="btn btn-secondary w-100">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </a>
+                        @endif
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="row">
             <div class="col-12">
                 <ul class="nav nav-tabs mb-4">
@@ -15,7 +75,9 @@
                 </ul>
 
                 <div class="tab-content">
+                    <!-- ============================================== -->
                     <!-- TAB SKRIPSI -->
+                    <!-- ============================================== -->
                     <div class="tab-pane active" id="skripsi">
                         <div class="card">
                             <div class="card-header-custom d-flex justify-content-between align-items-center">
@@ -46,27 +108,34 @@
                                         </ul>
                                     </div>
                                 @endif
+
                                 <div class="table-responsive">
-                                    <table class="table table-hover">
+                                    <table class="table table-hover align-middle tabel-jadwal">
                                         <thead>
-                                            <th>Hari</th>
-                                            <th>Tanggal</th>
-                                            <th>Waktu</th>
-                                            <th>NPM</th>
-                                            <th>Nama</th>
-                                            <th>Judul Skripsi</th>
-                                            <th>Dosen Pembimbing</th>
-                                            <th>Dosen Narasumber</th>
-                                            <th>Dosen Penguji</th>
-                                            <th>Status Jadwal</th>
-                                            <th>Aksi</th>
+                                            <tr>
+                                                <th>Hari</th>
+                                                <th>Tanggal</th>
+                                                <th>Waktu</th>
+                                                <th>Periode Akademik</th>
+                                                <th>Gelombang</th>
+                                                <th>NPM</th>
+                                                <th>Nama</th>
+                                                <th>Judul Skripsi</th>
+                                                <th>Dosen Pembimbing</th>
+                                                <th>Dosen Narasumber</th>
+                                                <th>Dosen Penguji</th>
+                                                <th>Status Jadwal</th>
+                                                <th>Aksi</th>
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             @forelse($skripsi as $item)
                                                 @php
                                                     $jadwal = $item->jadwal;
                                                     $hari = $jadwal
-                                                        ? \Carbon\Carbon::parse($jadwal->tanggal)->translatedFormat('l')
+                                                        ? \Carbon\Carbon::parse($jadwal->tanggal)
+                                                            ->locale('id')
+                                                            ->translatedFormat('l')
                                                         : '-';
                                                     $tanggal = $jadwal ? $jadwal->tanggal->format('d/m/Y') : '-';
                                                     $waktu = $jadwal
@@ -74,38 +143,78 @@
                                                             ' - ' .
                                                             $jadwal->waktu_selesai->format('H:i')
                                                         : '-';
+
                                                     $penguji = [];
-                                                    $penguji[] = $item->dosen_pembimbing;
+                                                    $penguji[] = [
+                                                        'nama' => $item->dosen_pembimbing,
+                                                        'label' => 'Penguji ke-1',
+                                                        'class' => 'bg-primary',
+                                                    ];
 
                                                     if ($jadwal && $jadwal->dosen_penguji_2) {
-                                                        $penguji[] = $jadwal->dosen_penguji_2;
+                                                        $penguji[] = [
+                                                            'nama' => $jadwal->dosen_penguji_2,
+                                                            'label' => 'Penguji ke-2',
+                                                            'class' => 'bg-success',
+                                                        ];
                                                     }
-
                                                     if ($jadwal && $jadwal->dosen_penguji_3) {
-                                                        $penguji[] = $jadwal->dosen_penguji_3;
+                                                        $penguji[] = [
+                                                            'nama' => $jadwal->dosen_penguji_3,
+                                                            'label' => 'Penguji ke-3',
+                                                            'class' => 'bg-info text-dark',
+                                                        ];
                                                     }
                                                 @endphp
                                                 <tr>
-                                                    <td class="align-middle">{{ $hari }}</td>
-                                                    <td class="align-middle">{{ $tanggal }}</td>
-                                                    <td class="align-middle">{{ $waktu }}</td>
-                                                    <td class="align-middle">{{ $item->mahasiswa->npm }}</td>
-                                                    <td class="align-middle">{{ $item->mahasiswa->user->name }}</td>
-                                                    <td class="align-middle">{{ Str::limit($item->judul_skripsi, 50) }}</td>
-                                                    <td class="align-middle">{{ $item->dosen_pembimbing }}</td>
-                                                    <td class="align-middle">{{ $item->narasumber }}</td>
-                                                    <td class="align-middle">{{ implode(' | ', $penguji) ?: '-' }}</td>
-                                                    <td class="align-middle">
+                                                    <td>{{ $hari }}</td>
+                                                    <td>{{ $tanggal }}</td>
+                                                    <td>{{ $waktu }}</td>
+                                                    <td>{{ $item->academicPeriod->name ?? '-' }}</td>
+                                                    <td>
+                                                        @if ($item->gelombang)
+                                                            <span class="badge bg-info text-dark">
+                                                                {{ $item->gelombang->name }}
+                                                            </span>
+                                                        @else
+                                                            -
+                                                        @endif
+                                                    </td>
+
+                                                    <td>{{ $item->mahasiswa->npm }}</td>
+                                                    <td>{{ $item->mahasiswa->user->name }}</td>
+                                                    <td>
+                                                        <span title="{{ $item->judul_skripsi }}">
+                                                            {{ Str::limit($item->judul_skripsi, 50) }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ $item->dosen_pembimbing }}</td>
+                                                    <td>{{ $item->narasumber }}</td>
+                                                    <td class="kolom-penguji">
+                                                        @forelse ($penguji as $p)
+                                                            <div class="penguji-item">
+                                                                <span class="badge {{ $p['class'] }}">
+                                                                    {{ $p['label'] }}
+                                                                </span>
+                                                                <span class="nama-penguji">
+                                                                    {{ $p['nama'] }}
+                                                                </span>
+                                                            </div>
+                                                        @empty
+                                                            -
+                                                        @endforelse
+                                                    </td>
+                                                    <td>
                                                         @if ($jadwal)
                                                             <span class="badge bg-success">Terjadwal</span>
                                                         @else
-                                                            <span class="badge bg-warning">Belum</span>
+                                                            <span class="badge bg-warning text-dark">Belum</span>
                                                         @endif
                                                     </td>
-                                                    <td class="align-middle">
+                                                    <td>
                                                         @if ($jadwal)
                                                             <a href="{{ route('admin.jadwal.skripsi.edit', $jadwal->id) }}"
-                                                                class="btn btn-sm btn-info">Edit</a>
+                                                                class="btn btn-sm btn-info text-white">Edit</a>
                                                             <form
                                                                 action="{{ route('admin.jadwal.skripsi.destroy', $jadwal->id) }}"
                                                                 method="POST" class="d-inline">
@@ -121,7 +230,7 @@
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="10" class="text-center">Belum ada mahasiswa yang layak
+                                                    <td colspan="13" class="text-center">Belum ada mahasiswa yang layak
                                                         sidang</td>
                                                 </tr>
                                             @endforelse
@@ -132,7 +241,9 @@
                         </div>
                     </div>
 
+                    <!-- ============================================== -->
                     <!-- TAB METODOLOGI -->
+                    <!-- ============================================== -->
                     <div class="tab-pane" id="metodologi">
                         <div class="card">
                             <div class="card-header-custom d-flex justify-content-between align-items-center">
@@ -140,18 +251,22 @@
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
-                                    <table class="table table-hover">
+                                    <table class="table table-hover align-middle">
                                         <thead>
-                                            <th>Hari</th>
-                                            <th>Tanggal</th>
-                                            <th>Waktu</th>
-                                            <th>NPM</th>
-                                            <th>Nama</th>
-                                            <th>Judul Penelitian</th>
-                                            <th>Dosen Pembimbing</th>
-                                            <th>Dosen Penguji</th>
-                                            <th>Status Jadwal</th>
-                                            <th>Aksi</th>
+                                            <tr>
+                                                <th>Hari</th>
+                                                <th>Tanggal</th>
+                                                <th>Waktu</th>
+                                                <th>Periode Akademik</th>
+                                                <th>Gelombang</th>
+                                                <th>NPM</th>
+                                                <th>Nama</th>
+                                                <th>Judul Penelitian</th>
+                                                <th>Dosen Pembimbing</th>
+                                                <th>Dosen Penguji</th>
+                                                <th>Status Jadwal</th>
+                                                <th>Aksi</th>
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             @forelse($metodologi as $item)
@@ -177,26 +292,35 @@
                                                     }
                                                 @endphp
                                                 <tr>
-                                                    <td class="align-middle">{{ $hari }}</td>
-                                                    <td class="align-middle">{{ $tanggal }}</td>
-                                                    <td class="align-middle">{{ $waktu }}</td>
-                                                    <td class="align-middle">{{ $item->mahasiswa->npm }}</td>
-                                                    <td class="align-middle">{{ $item->mahasiswa->user->name }}</td>
-                                                    <td class="align-middle">{{ Str::limit($item->judul_penelitian, 50) }}
+                                                    <td>{{ $hari }}</td>
+                                                    <td>{{ $tanggal }}</td>
+                                                    <td>{{ $waktu }}</td>
+                                                    <td>{{ $item->academicPeriod->name ?? '-' }}</td>
+                                                    <td>
+                                                        @if ($item->gelombang)
+                                                            <span
+                                                                class="badge bg-info text-dark">{{ $item->gelombang->name }}</span>
+                                                        @else
+                                                            -
+                                                        @endif
                                                     </td>
-                                                    <td class="align-middle">{{ $item->dosen_pembimbing }}</td>
-                                                    <td class="align-middle">{{ implode(', ', $penguji) ?: '-' }}</td>
-                                                    <td class="align-middle">
+
+                                                    <td>{{ $item->mahasiswa->npm }}</td>
+                                                    <td>{{ $item->mahasiswa->user->name }}</td>
+                                                    <td>{{ Str::limit($item->judul_penelitian, 50) }}</td>
+                                                    <td>{{ $item->dosen_pembimbing }}</td>
+                                                    <td>{{ implode(', ', $penguji) ?: '-' }}</td>
+                                                    <td>
                                                         @if ($jadwal)
                                                             <span class="badge bg-success">Terjadwal</span>
                                                         @else
-                                                            <span class="badge bg-warning">Belum</span>
+                                                            <span class="badge bg-warning text-dark">Belum</span>
                                                         @endif
                                                     </td>
-                                                    <td class="align-middle">
+                                                    <td>
                                                         @if ($jadwal)
                                                             <a href="{{ route('admin.jadwal.metodologi.edit', $jadwal->id) }}"
-                                                                class="btn btn-sm btn-info">Edit</a>
+                                                                class="btn btn-sm btn-info text-white">Edit</a>
                                                             <form
                                                                 action="{{ route('admin.jadwal.metodologi.destroy', $jadwal->id) }}"
                                                                 method="POST" class="d-inline">
@@ -212,7 +336,7 @@
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="10" class="text-center">Belum ada mahasiswa yang layak
+                                                    <td colspan="12" class="text-center">Belum ada mahasiswa yang layak
                                                         ujian metodologi</td>
                                                 </tr>
                                             @endforelse
@@ -226,6 +350,7 @@
             </div>
         </div>
     </div>
+
     {{-- Modal Import Jadwal --}}
     <div class="modal fade" id="importJadwalModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -272,4 +397,96 @@
             </form>
         </div>
     </div>
+
+
+    <style>
+        /* Pengaturan umum seluruh tabel jadwal */
+        .tabel-jadwal {
+            width: 100%;
+            table-layout: auto;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        /* Semua header tabel */
+        .tabel-jadwal thead th {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 8px;
+            white-space: normal;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        /* Semua isi tabel */
+        .tabel-jadwal tbody td {
+            font-size: 12px;
+            padding: 8px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            vertical-align: middle;
+            line-height: 1.5;
+        }
+
+        /* Kolom NPM agar tidak terpotong */
+        .tabel-jadwal td:nth-child(6) {
+            white-space: nowrap;
+        }
+
+        /* Kolom dosen penguji */
+        .tabel-jadwal .kolom-penguji {
+            min-width: 230px;
+        }
+
+        .tabel-jadwal .penguji-item {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .tabel-jadwal .penguji-item .badge {
+            font-size: 10px;
+            padding: 4px 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tabel-jadwal .nama-penguji {
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Badge lainnya */
+        .tabel-jadwal .badge {
+            font-size: 10px;
+        }
+
+        /* Tombol aksi */
+        .tabel-jadwal td:last-child {
+            white-space: nowrap;
+            min-width: 100px;
+        }
+
+        .tabel-jadwal td:last-child .btn {
+            font-size: 11px;
+            padding: 4px 7px;
+            margin-bottom: 3px;
+        }
+
+        /* Tampilan layar kecil */
+        @media (max-width: 768px) {
+            .tabel-jadwal {
+                font-size: 11px;
+            }
+
+            .tabel-jadwal thead th,
+            .tabel-jadwal tbody td {
+                font-size: 11px;
+                padding: 6px;
+            }
+        }
+    </style>
+
 @endsection
