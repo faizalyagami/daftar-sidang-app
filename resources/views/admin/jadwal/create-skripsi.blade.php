@@ -64,22 +64,28 @@
 
                         <!-- Dosen Penguji 2 - menggunakan ID -->
                         <div class="col-md-6 mb-3">
-                            <label>Dosen Penguji 2</label>
-                            <select name="dosen_penguji_2_id" class="form-select select2-dosen">
+                            <label>Dosen Penguji 2 <span class="text-danger">*</span></label>
+                            <select name="dosen_penguji_2_id" class="form-select select2-dosen" required>
                                 <option value="">-- Pilih Dosen Penguji 2 --</option>
                                 @foreach ($dosens as $dosen)
-                                    <option value="{{ $dosen->id }}">{{ $dosen->name }}</option>
+                                    <option value="{{ $dosen->id }}"
+                                        {{ old('dosen_penguji_2_id', $jadwal->dosen_penguji_2_id ?? '') == $dosen->id ? 'selected' : '' }}>
+                                        {{ $dosen->name }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
 
                         <!-- Dosen Penguji 3 - menggunakan ID -->
                         <div class="col-md-6 mb-3">
-                            <label>Dosen Penguji 3 (Opsional)</label>
+                            <label>Dosen Penguji 3</label>
                             <select name="dosen_penguji_3_id" class="form-select select2-dosen">
                                 <option value="">-- Pilih Dosen Penguji 3 --</option>
                                 @foreach ($dosens as $dosen)
-                                    <option value="{{ $dosen->id }}">{{ $dosen->name }}</option>
+                                    <option value="{{ $dosen->id }}"
+                                        {{ old('dosen_penguji_3_id', $jadwal->dosen_penguji_3_id ?? '') == $dosen->id ? 'selected' : '' }}>
+                                        {{ $dosen->name }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>

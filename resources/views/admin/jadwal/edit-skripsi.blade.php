@@ -59,13 +59,13 @@
                             <input type="text" class="form-control" value="{{ $jadwal->pendaftaran->dosen_pembimbing }}"
                                 readonly disabled>
                         </div>
-                        <div class="col-md-6" mb-3>
-                            <label>Dosen Penguji 2</label>
-                            <select class="form-select select2-dosen" name="dosen_penguji_2" style="width: 100%;">
-                                <option value="">-- Cari Dosen Penguji 2 --</option>
+                        <div class="col-md-6 mb-3">
+                            <label>Dosen Penguji 2 <span class="text-danger">*</span></label>
+                            <select name="dosen_penguji_2_id" class="form-select select2-dosen" required>
+                                <option value="">-- Pilih Dosen Penguji 2 --</option>
                                 @foreach ($dosens as $dosen)
-                                    <option value="{{ $dosen->name }}"
-                                        {{ $jadwal->dosen_penguji_2 == $dosen->name ? 'selected' : '' }}>
+                                    <option value="{{ $dosen->id }}"
+                                        {{ old('dosen_penguji_2_id', $jadwal->dosen_penguji_2_id ?? '') == $dosen->id ? 'selected' : '' }}>
                                         {{ $dosen->name }}
                                     </option>
                                 @endforeach
@@ -73,11 +73,11 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label>Dosen Penguji 3</label>
-                            <select class="form-select select2-dosen" name="dosen_penguji_3" style="width: 100%;">
-                                <option value="">-- Cari Dosen Penguji 3 --</option>
+                            <select name="dosen_penguji_3_id" class="form-select select2-dosen">
+                                <option value="">-- Pilih Dosen Penguji 3 --</option>
                                 @foreach ($dosens as $dosen)
-                                    <option value="{{ $dosen->name }}"
-                                        {{ $jadwal->dosen_penguji_3 == $dosen->name ? 'selected' : '' }}>
+                                    <option value="{{ $dosen->id }}"
+                                        {{ old('dosen_penguji_3_id', $jadwal->dosen_penguji_3_id ?? '') == $dosen->id ? 'selected' : '' }}>
                                         {{ $dosen->name }}
                                     </option>
                                 @endforeach

@@ -514,37 +514,37 @@
                                     <tr>
                                         <th>No</th>
                                         <th>Nama Dosen Penguji</th>
-                                        <th>Bobot</th>
+                                        {{-- <th>Bobot</th>
                                         <th>Nilai yang Diberikan</th>
-                                        <th>Kontribusi</th>
+                                        <th>Kontribusi</th> --}}
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @php $totalKontribusi = 0; @endphp
                                     @foreach ($feedbackPerDosenSkripsi as $index => $feedback)
-                                        @php
+                                        {{-- @php
                                             $bobot = $feedback->bobot ?? 30;
                                             $nilaiAkhirPenguji = $feedback->nilai_akhir ?? 0;
                                             $kontribusi = ($nilaiAkhirPenguji * $bobot) / 100;
                                             $totalKontribusi += $kontribusi;
-                                        @endphp
+                                        @endphp --}}
                                         <tr>
                                             <td class="text-center">{{ $loop->iteration }}</td>
                                             <td>{{ $feedback->nama_dosen }}</td>
-                                            <td class="text-center">{{ $bobot }}%</td>
+                                            {{-- <td class="text-center">{{ $bobot }}%</td>
                                             <td class="text-center">{{ number_format($nilaiAkhirPenguji, 2) }}</td>
-                                            <td class="text-center">{{ number_format($kontribusi, 2) }}</td>
+                                            <td class="text-center">{{ number_format($kontribusi, 2) }}</td> --}}
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <button type="button" class="btn btn-sm btn-outline-info"
                                                         onclick="showDetailFeedback({{ $feedback->id }})">
                                                         <i class="bi bi-chat-dots"></i> Detail Feedback
                                                     </button>
-                                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    {{-- <button type="button" class="btn btn-sm btn-outline-primary"
                                                         onclick="showDetailPenilaian({{ $feedback->id }})">
                                                         <i class="bi bi-clipboard-check"></i> Detail Nilai
-                                                    </button>
+                                                    </button> --}}
                                                 </div>
                                             </td>
                                         </tr>

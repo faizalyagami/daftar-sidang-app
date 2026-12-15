@@ -44,22 +44,29 @@ class PenilaianSkripsi extends Model
         return $this->belongsTo(Dosen::class, 'dosen_id');
     }
 
-    // Hitung jumlah dari aspek-aspek
+    public function details()
+    {
+        return $this->hasMany(PenilaianSkripsiDetail::class, 'penilaian_skripsi_id');
+    }
+
     public function hitungJumlah()
     {
+        $details = $this->details()->with('aspek')->get();
         $total = 0;
-        $total += ($this->nilai_fenomena ?? 0) * 2;   // bobot 2
-        $total += ($this->nilai_variabel ?? 0) * 2;   // bobot 2
-        $total += ($this->nilai_teori_metode ?? 0) * 2; // bobot 2
-        $total += ($this->nilai_alat_ukur ?? 0) * 1;   // bobot 1
-        $total += ($this->nilai_analisis ?? 0) * 1;    // bobot 1
-        $total += ($this->nilai_simpulan_saran ?? 0) * 1; // bobot 1
-        $total += ($this->nilai_presentasi ?? 0) * 1;    // bobot 1
+        $totalBobot = 0;
+
+        foreach ($details as $detail) {
+            $bobot = $detail->aspek->bobot ?? 0;
+            $jumlah = $detail->nilai * $bobot;
+            $detail->jumlah = $jumlah;
+            $detail->save();
+
+            $total += $jumlah;
+            $totalBobot += $bobot;
+        }
 
         $this->jumlah = $total;
-
-        // Hitung nilai rata-rata (total / 10)
-        $this->nilai_akhir = $total / 10;
+        $this->nilai_akhir = $totalBobot > 0 ? $total / $totalBobot : 0;
 
         return $this;
     }

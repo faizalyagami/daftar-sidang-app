@@ -106,6 +106,16 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.aspek-penilaian*') ? 'active' : '' }}"
+                            href="{{ route('admin.aspek-penilaian.index') }}">
+                            <i class="bi bi-list-check"></i>
+                            <span>Aspek Penilaian</span>
+                            @if (request()->routeIs('admin.aspek-penilaian*'))
+                                <span class="nav-indicator"></span>
+                            @endif
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('admin.pendaftaran*') ? 'active' : '' }}"
                             href="{{ route('admin.pendaftaran') }}">
                             <i class="bi bi-file-text"></i>

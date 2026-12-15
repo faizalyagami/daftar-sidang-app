@@ -95,7 +95,6 @@ class JadwalController extends Controller
             'waktu_mulai' => 'required',
             'waktu_selesai' => 'required|after:waktu_mulai',
             'ruang' => 'nullable|string',
-            'gelombang_id' => 'required|exists:gelombangs,id',
             'dosen_penguji_1_id' => 'nullable|exists:dosens,id',
             'dosen_penguji_2_id' => 'nullable|exists:dosens,id',
             'dosen_penguji_3_id' => 'nullable|exists:dosens,id',
@@ -108,20 +107,22 @@ class JadwalController extends Controller
             return redirect()->back()->with('error', 'Jadwal sudah ada untuk pendaftaran ini.');
         }
 
-        $pendaftaran->update([
-            'gelombang_id' => $request->gelombang_id,
-        ]);
+        // Penguji 1 = pembimbing pendaftaran (fallback dari name jika perlu)
+        $dosen1 = $this->resolveDosenPembimbing($pendaftaran);
 
-        // Ambil nama dosen untuk kolom teks (opsional, untuk kompatibilitas)
-        $dosen1 = Dosen::find($request->dosen_penguji_1_id);
-        $dosen2 = Dosen::find($request->dosen_penguji_2_id);
-        $dosen3 = Dosen::find($request->dosen_penguji_3_id);
+        // Penguji 2 & 3: resolve dari ID; fallback ke nama kalau ID kosong
+        $dosen2 = $this->resolveDosen($request->dosen_penguji_2_id, $request->dosen_penguji_2);
+        $dosen3 = $this->resolveDosen($request->dosen_penguji_3_id, $request->dosen_penguji_3);
 
-        // Jika penguji 1 tidak dipilih, gunakan dosen pembimbing dari pendaftaran
-        $penguji1Id = $request->dosen_penguji_1_id;
-        if (!$penguji1Id && $pendaftaran->dosen_pembimbing_id) {
-            $penguji1Id = $pendaftaran->dosen_pembimbing_id;
-            $dosen1 = Dosen::find($penguji1Id);
+        // Validasi: penguji 2 & 3 harus beda, tidak boleh sama dengan pembimbing
+        if ($dosen2 && $dosen3 && $dosen2->id === $dosen3->id) {
+            return back()->withErrors(['dosen_penguji_3_id' => 'Penguji 2 dan 3 tidak boleh dosen yang sama.'])->withInput();
+        }
+        if ($dosen1 && $dosen2 && $dosen1->id === $dosen2->id) {
+            return back()->withErrors(['dosen_penguji_2_id' => 'Penguji 2 tidak boleh sama dengan dosen pembimbing.'])->withInput();
+        }
+        if ($dosen1 && $dosen3 && $dosen1->id === $dosen3->id) {
+            return back()->withErrors(['dosen_penguji_3_id' => 'Penguji 3 tidak boleh sama dengan dosen pembimbing.'])->withInput();
         }
 
         JadwalSkripsi::create([
@@ -131,13 +132,15 @@ class JadwalController extends Controller
             'waktu_selesai' => $request->waktu_selesai,
             'ruang' => $request->ruang,
 
-            'dosen_penguji_1_id' => $penguji1Id,
-            'dosen_penguji_2_id' => $request->dosen_penguji_2_id,
-            'dosen_penguji_3_id' => $request->dosen_penguji_3_id,
+            // ID (sumber utama untuk filter dosen)
+            'dosen_penguji_1_id' => $dosen1->id ?? null,
+            'dosen_penguji_2_id' => $dosen2->id ?? null,
+            'dosen_penguji_3_id' => $dosen3->id ?? null,
 
-            'dosen_penguji_1' => $dosen1 ? $dosen1->name : null,
-            'dosen_penguji_2' => $dosen2 ? $dosen2->name : null,
-            'dosen_penguji_3' => $dosen3 ? $dosen3->name : null,
+            // Nama (sinkron dari ID)
+            'dosen_penguji_1' => $dosen1->name ?? null,
+            'dosen_penguji_2' => $dosen2->name ?? null,
+            'dosen_penguji_3' => $dosen3->name ?? null,
 
             'keterangan' => $request->keterangan,
             'status' => 'terjadwal',
@@ -215,8 +218,8 @@ class JadwalController extends Controller
             'waktu_selesai' => 'required|after:waktu_mulai',
             'ruang' => 'nullable|string',
             'gelombang_id' => 'required|exists:gelombangs,id',
-            'dosen_penguji_2' => 'nullable|string',
-            'dosen_penguji_3' => 'nullable|string',
+            'dosen_penguji_2_id' => 'nullable|exists:dosens,id',
+            'dosen_penguji_3_id' => 'nullable|exists:dosens,id',
             'keterangan' => 'nullable|string',
         ]);
 
@@ -226,13 +229,40 @@ class JadwalController extends Controller
             'gelombang_id' => $request->gelombang_id,
         ]);
 
+        // Penguji 1 = pembimbing pendaftaran (selalu sinkron)
+        $dosen1 = $this->resolveDosenPembimbing($jadwal->pendaftaran);
+
+        // Penguji 2 & 3: resolve dari ID; fallback nama jika ID kosong
+        $dosen2 = $this->resolveDosen($request->dosen_penguji_2_id, $request->dosen_penguji_2);
+        $dosen3 = $this->resolveDosen($request->dosen_penguji_3_id, $request->dosen_penguji_3);
+
+        // Validasi silang
+        if ($dosen2 && $dosen3 && $dosen2->id === $dosen3->id) {
+            return back()->withErrors(['dosen_penguji_3_id' => 'Penguji 2 dan 3 tidak boleh dosen yang sama.'])->withInput();
+        }
+        if ($dosen1 && $dosen2 && $dosen1->id === $dosen2->id) {
+            return back()->withErrors(['dosen_penguji_2_id' => 'Penguji 2 tidak boleh sama dengan dosen pembimbing.'])->withInput();
+        }
+        if ($dosen1 && $dosen3 && $dosen1->id === $dosen3->id) {
+            return back()->withErrors(['dosen_penguji_3_id' => 'Penguji 3 tidak boleh sama dengan dosen pembimbing.'])->withInput();
+        }
+
         $jadwal->update([
             'tanggal' => $request->tanggal,
             'waktu_mulai' => $request->waktu_mulai,
             'waktu_selesai' => $request->waktu_selesai,
             'ruang' => $request->ruang,
-            'dosen_penguji_2' => $request->dosen_penguji_2,
-            'dosen_penguji_3' => $request->dosen_penguji_3,
+
+            // ✅ _id WAJIB diupdate juga, bukan hanya nama
+            'dosen_penguji_1_id' => $dosen1->id ?? $jadwal->dosen_penguji_1_id,
+            'dosen_penguji_2_id' => $dosen2->id ?? null,
+            'dosen_penguji_3_id' => $dosen3->id ?? null,
+
+            // ✅ Nama selalu sinkron dengan ID
+            'dosen_penguji_1' => $dosen1->name ?? $jadwal->dosen_penguji_1,
+            'dosen_penguji_2' => $dosen2->name ?? null,
+            'dosen_penguji_3' => $dosen3->name ?? null,
+
             'keterangan' => $request->keterangan,
         ]);
 
@@ -309,5 +339,31 @@ class JadwalController extends Controller
         }
 
         return $redirect;
+    }
+
+    private function resolveDosen($id, $name)
+    {
+        if ($id) {
+            $d = Dosen::find($id);
+            if ($d) return $d;
+        }
+        if ($name) {
+            $clean = preg_replace('/\s+/', ' ', trim($name));
+            return Dosen::whereRaw('LOWER(TRIM(name)) = ?', [strtolower($clean)])->first();
+        }
+        return null;
+    }
+
+    private function resolveDosenPembimbing($pendaftaran)
+    {
+        if ($pendaftaran->dosen_pembimbing_id) {
+            $d = Dosen::find($pendaftaran->dosen_pembimbing_id);
+            if ($d) return $d;
+        }
+        if ($pendaftaran->dosen_pembimbing) {
+            $clean = preg_replace('/\s+/', ' ', trim($pendaftaran->dosen_pembimbing));
+            return Dosen::whereRaw('LOWER(TRIM(name)) = ?', [strtolower($clean)])->first();
+        }
+        return null;
     }
 }

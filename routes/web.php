@@ -90,6 +90,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         Route::post('/import-skripsi', [JadwalController::class, 'importSkripsi'])
             ->name('import-skripsi');
     });
+
+    Route::resource('aspek-penilaian', \App\Http\Controllers\Admin\AspekPenilaianController::class)
+        ->except(['create', 'show', 'edit']);
 });
 
 // Reviewer routes
@@ -137,4 +140,8 @@ Route::middleware(['auth'])->prefix('dosen')->name('dosen.')->group(function () 
     Route::get('/penilaian/{id}/feedback', [PenilaianController::class, 'feedback'])->name('penilaian.feedback');
     Route::post('/penilaian/{id}/feedback', [PenilaianController::class, 'storeFeedback'])->name('penilaian.feedback.store');
     Route::get('/jadwal', [PenilaianController::class, 'jadwal'])->name('penilaian.jadwal');
+    Route::get('/penilaian/{jadwalId}/kumulatif', [PenilaianController::class, 'getKumulatif'])
+        ->name('penilaian.kumulatif');
+    Route::post('/penilaian/{jadwalId}/kunci', [PenilaianController::class, 'kunciPenilaian'])
+        ->name('penilaian.kunci');
 });

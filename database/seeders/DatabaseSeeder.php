@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             DosenSeeder::class,
             AcademicPeriodSeeder::class,
+            AspekPenilaianSkripsiSeeder::class,
             // PendaftaranSeeder::class,
             // JadwalSeeder::class,
             // PenilaianSeeder::class

@@ -25,13 +25,18 @@ class JadwalSkripsi extends Model
         'dosen_penguji_3_id',
 
         'keterangan',
-        'status'
+        'status',
+
+        'is_locked',
+        'locked_at',
     ];
 
     protected $casts = [
         'tanggal' => 'date',
         'waktu_mulai' => 'datetime',
         'waktu_selesai' => 'datetime',
+        'is_locked' => 'boolean',
+        'locked_at' => 'datetime',
     ];
 
     public function pendaftaran()
