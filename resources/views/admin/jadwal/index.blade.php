@@ -204,28 +204,53 @@
                                                             -
                                                         @endforelse
                                                     </td>
-                                                    <td>
+                                                    <td class="align-middle">
                                                         @if ($jadwal)
-                                                            <span class="badge bg-success">Terjadwal</span>
+                                                            @if ($jadwal->is_locked)
+                                                                <span class="badge bg-danger"><i
+                                                                        class="bi bi-lock-fill"></i> Terkunci</span>
+                                                            @else
+                                                                <span class="badge bg-success">Terjadwal</span>
+                                                            @endif
                                                         @else
                                                             <span class="badge bg-warning text-dark">Belum</span>
                                                         @endif
                                                     </td>
-                                                    <td>
-                                                        @if ($jadwal)
-                                                            <a href="{{ route('admin.jadwal.skripsi.edit', $jadwal->id) }}"
-                                                                class="btn btn-sm btn-info text-white">Edit</a>
-                                                            <form
-                                                                action="{{ route('admin.jadwal.skripsi.destroy', $jadwal->id) }}"
-                                                                method="POST" class="d-inline">
-                                                                @csrf @method('DELETE')
-                                                                <button type="submit" class="btn btn-sm btn-danger"
-                                                                    onclick="return confirm('Hapus jadwal?')">Hapus</button>
-                                                            </form>
-                                                        @else
-                                                            <a href="{{ route('admin.jadwal.skripsi.create', $item->id) }}"
-                                                                class="btn btn-sm btn-primary">Buat Jadwal</a>
-                                                        @endif
+                                                    <td class="align-middle">
+                                                        <div class="aksi-jadwal">
+                                                            @if ($jadwal)
+                                                                @if ($jadwal->is_locked)
+                                                                    <button type="button" class="btn btn-sm btn-warning"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#unlockModal{{ $jadwal->id }}"
+                                                                        title="Buka kunci penilaian">
+                                                                        <i class="bi bi-unlock"></i> Buka Kunci
+                                                                    </button>
+                                                                @else
+                                                                    <a href="{{ route('admin.jadwal.skripsi.edit', $jadwal->id) }}"
+                                                                        class="btn btn-sm btn-info">
+                                                                        Edit
+                                                                    </a>
+                                                                @endif
+
+                                                                <form
+                                                                    action="{{ route('admin.jadwal.skripsi.destroy', $jadwal->id) }}"
+                                                                    method="POST">
+                                                                    @csrf
+                                                                    @method('DELETE')
+
+                                                                    <button type="submit" class="btn btn-sm btn-danger"
+                                                                        onclick="return confirm('Hapus jadwal?')">
+                                                                        Hapus
+                                                                    </button>
+                                                                </form>
+                                                            @else
+                                                                <a href="{{ route('admin.jadwal.skripsi.create', $item->id) }}"
+                                                                    class="btn btn-sm btn-primary">
+                                                                    Buat Jadwal
+                                                                </a>
+                                                            @endif
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             @empty
@@ -464,15 +489,31 @@
         }
 
         /* Tombol aksi */
+        /* Tombol aksi tersusun vertikal */
         .tabel-jadwal td:last-child {
+            min-width: 110px;
             white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .tabel-jadwal .aksi-jadwal {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
             min-width: 100px;
         }
 
-        .tabel-jadwal td:last-child .btn {
+        .tabel-jadwal .aksi-jadwal .btn {
+            width: 100%;
             font-size: 11px;
-            padding: 4px 7px;
-            margin-bottom: 3px;
+            padding: 5px 7px;
+            margin: 0;
+        }
+
+        .tabel-jadwal .aksi-jadwal form {
+            width: 100%;
+            margin: 0;
         }
 
         /* Tampilan layar kecil */
@@ -488,5 +529,50 @@
             }
         }
     </style>
+
+    @foreach ($skripsi as $item)
+        @if ($item->jadwal && $item->jadwal->is_locked)
+            <div class="modal fade" id="unlockModal{{ $item->jadwal->id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow">
+                        <div class="modal-header bg-warning">
+                            <h5 class="modal-title">
+                                <i class="bi bi-unlock me-2"></i>Konfirmasi Buka Kunci Penilaian
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-2">
+                                Anda akan <strong>membuka kunci</strong> penilaian untuk:
+                            </p>
+                            <div class="alert alert-light border mb-3">
+                                <strong>{{ $item->mahasiswa->user->name ?? '-' }}</strong>
+                                ({{ $item->mahasiswa->npm ?? '-' }})
+                                <br>
+                                <small class="text-muted">{{ $item->judul_skripsi }}</small>
+                            </div>
+
+                            <p class="text-warning small mb-0">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Setelah dibuka, <strong>semua dosen penguji dapat merevisi</strong> nilai.
+                                Penilaian tidak akan terkunci otomatis lagi — harus dikunci ulang secara manual setelah
+                                selesai revisi.
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <form action="{{ route('admin.jadwal.skripsi.unlock', $item->jadwal->id) }}" method="POST"
+                                class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-unlock"></i> Ya, Buka Kunci
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endforeach
 
 @endsection

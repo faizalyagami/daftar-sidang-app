@@ -168,6 +168,8 @@
                                             <td class="text-center">
                                                 @if ($row['status'] === 'dinilai')
                                                     <span class="badge bg-success">✓ Dinilai</span>
+                                                @elseif ($row['status'] === 'diedit')
+                                                    <span class="badge bg-primary">✏️ Sedang Diedit</span>
                                                 @elseif ($row['status'] === 'menunggu')
                                                     <span class="badge bg-warning text-dark">⏳ Menunggu</span>
                                                 @else
@@ -304,11 +306,16 @@
 
                     res.rows.forEach(function(row) {
                         let badge;
-                        if (row.status === 'dinilai') badge =
-                            '<span class="badge bg-success">✓ Dinilai</span>';
-                        else if (row.status === 'menunggu') badge =
-                            '<span class="badge bg-warning text-dark">⏳ Menunggu</span>';
-                        else badge = '<span class="badge bg-secondary">Belum Ada</span>';
+                        if (row.status === 'dinilai') {
+                            badge = '<span class="badge bg-success">✓ Dinilai</span>';
+                        } else if (row.status === 'diedit') {
+                            badge =
+                                '<span class="badge bg-primary" title="Dosen sedang merevisi nilai">✏️ Sedang Diedit</span>';
+                        } else if (row.status === 'menunggu') {
+                            badge = '<span class="badge bg-warning text-dark">⏳ Menunggu</span>';
+                        } else {
+                            badge = '<span class="badge bg-secondary">Belum Ada</span>';
+                        }
 
                         const current = row.is_current ? ' <span class="badge bg-primary">Anda</span>' :
                             '';
@@ -342,7 +349,7 @@
                 error: function() {
                     $('#kumulatifBody').html(
                         '<tr><td colspan="5" class="text-center text-danger py-3">Gagal memuat data kumulatif</td></tr>'
-                        );
+                    );
                     if (typeof callback === 'function') callback();
                 }
             });

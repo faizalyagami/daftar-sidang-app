@@ -71,6 +71,8 @@
                         <span class="badge bg-danger"><i class="bi bi-lock-fill"></i> Penilaian Terkunci</span>
                     @elseif ($penilaian->is_completed)
                         <span class="badge bg-info text-dark"><i class="bi bi-pencil-square"></i> Dapat Direvisi</span>
+                    @elseif ($details->count() > 0)
+                        <span class="badge bg-primary"><i class="bi bi-pencil-square"></i> Sedang Diedit</span>
                     @else
                         <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Belum Diisi</span>
                     @endif
@@ -172,7 +174,7 @@
                         @if (!$isReadOnly)
                             <button type="submit" class="btn btn-primary" id="btnSimpanPenilaian">
                                 <i class="bi bi-save"></i>
-                                {{ $penilaian->is_completed ? 'Perbarui Penilaian' : 'Simpan Penilaian' }}
+                                {{ $details->count() > 0 ? 'Perbarui Penilaian' : 'Simpan Penilaian' }}
                             </button>
                         @endif
                     </div>
@@ -346,6 +348,9 @@
                         let badge;
                         if (row.status === 'dinilai') {
                             badge = '<span class="badge bg-success">✓ Dinilai</span>';
+                        } else if (row.status === 'diedit') {
+                            badge =
+                                '<span class="badge bg-primary" title="Dosen sedang merevisi nilai">✏️ Sedang Diedit</span>';
                         } else if (row.status === 'menunggu') {
                             badge = '<span class="badge bg-warning text-dark">⏳ Menunggu</span>';
                         } else {

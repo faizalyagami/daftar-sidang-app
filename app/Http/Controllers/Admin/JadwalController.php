@@ -15,6 +15,7 @@ use App\Models\PendaftaranMetodologi;
 use App\Models\JadwalSkripsi;
 use App\Models\JadwalMetodologi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 
 class JadwalController extends Controller
@@ -365,5 +366,50 @@ class JadwalController extends Controller
             return Dosen::whereRaw('LOWER(TRIM(name)) = ?', [strtolower($clean)])->first();
         }
         return null;
+    }
+
+    public function unlockSkripsi(Request $request, $id)
+    {
+        // Guard: hanya role admin yang boleh unlock
+        $user = Auth::user();
+        $userRole = $user->role->role ?? null;
+
+        if ($userRole !== 'admin') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hanya Admin yang dapat membuka kunci penilaian.',
+                ], 403);
+            }
+            abort(403, 'Hanya Admin yang dapat membuka kunci penilaian.');
+        }
+
+        $jadwal = JadwalSkripsi::findOrFail($id);
+
+        if (!$jadwal->is_locked) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Penilaian tidak dalam keadaan terkunci.',
+                ], 422);
+            }
+            return back()->with('warning', 'Penilaian tidak dalam keadaan terkunci.');
+        }
+
+        $jadwal->update([
+            'is_locked' => false,
+            'locked_at' => null,
+        ]);
+
+        $message = 'Kunci penilaian berhasil DIBUKA. Dosen penguji dapat merevisi nilai kembali.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 }

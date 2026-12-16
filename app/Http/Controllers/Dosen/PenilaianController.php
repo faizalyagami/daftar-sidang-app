@@ -80,7 +80,12 @@ class PenilaianController extends Controller
             ]);
         }
 
-        // ✅ Readonly hanya jika jadwal sudah DIKUNCI, bukan karena sudah submit
+        // dosen edit form nilai
+        elseif ($penilaian->is_completed && !$jadwal->is_locked && !request('saved')) {
+            $penilaian->update(['is_completed' => false]);
+        }
+
+        // Readonly hanya jika jadwal sudah DIKUNCI, bukan karena sudah submit
         $isReadOnly = (bool) ($jadwal->is_locked ?? false);
 
         $aspeks = AspekPenilaianSkripsi::active()
@@ -106,7 +111,7 @@ class PenilaianController extends Controller
     {
         $penilaian = PenilaianSkripsi::with('jadwal')->findOrFail($id);
 
-        // ✅ Blokir jika sudah dikunci
+        // Blokir jika sudah dikunci
         if ($penilaian->jadwal && $penilaian->jadwal->is_locked) {
             return redirect()->route('dosen.penilaian.create', $penilaian->jadwal_skripsi_id)
                 ->with('error', 'Penilaian sudah dikunci, tidak dapat diubah.');
@@ -143,8 +148,10 @@ class PenilaianController extends Controller
 
         $this->updateRekapitulasi($penilaian->jadwal_skripsi_id);
 
-        // ✅ Redirect balik ke FORM (bukan index/show)
-        return redirect()->route('dosen.penilaian.create', $penilaian->jadwal_skripsi_id)
+        return redirect()->route('dosen.penilaian.create', [
+            'id' => $penilaian->jadwal_skripsi_id,
+            'saved' => 1,
+        ])
             ->with('success', 'Penilaian berhasil disimpan. Anda masih bisa merevisi selama penilaian belum dikunci.');
     }
 
@@ -423,13 +430,22 @@ class PenilaianController extends Controller
                 ];
             } else {
                 $allCompleted = false;
+                $wasAssessed = $pn && ($pn->details_count > 0 || $pn->nilai_akhir > 0);
+                if (!$pn) {
+                    $status = 'belum';
+                } elseif ($wasAssessed) {
+                    $status = 'diedit';
+                } else {
+                    $status = 'menunggu';
+                }
+
                 $rows[] = [
                     'label' => $p['label'],
                     'nama' => $p['nama'],
                     'bobot' => $p['bobot'],
                     'nilai_akhir' => null,
                     'jumlah' => 0,
-                    'status' => $pn ? 'menunggu' : 'belum',
+                    'status' => $status,
                     'dosen_id' => $p['id'],
                     'penilaian_id' => $pn->id ?? null,
                 ];
