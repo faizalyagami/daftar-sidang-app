@@ -290,7 +290,8 @@
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header-custom">
-                        <h5 class="mb-0"><i class="bi bi-chat-dots me-2"></i>Hasil Feedback Sidang Skripsi</h5>
+                        <h5 class="mb-0"><i class="bi bi-chat-dots me-2"></i>Hasil Nilai Akhir Sidang & Feedback Sidang
+                            Skripsi</h5>
                     </div>
                     <div class="card-body">
                         @if ($nilaiAkhirSkripsi)
@@ -309,71 +310,51 @@
                         @endif
 
                         @if ($feedbackPerDosenSkripsi && $feedbackPerDosenSkripsi->count() > 0)
-                            <div class="accordion" id="accordionFeedback">
-                                @foreach ($feedbackPerDosenSkripsi as $index => $feedback)
-                                    <div class="accordion-item mb-2 border rounded">
-                                        <h2 class="accordion-header" id="heading{{ $index }}">
-                                            <button class="accordion-button {{ $index != 0 ? 'collapsed' : '' }}"
-                                                type="button" data-bs-toggle="collapse"
-                                                data-bs-target="#collapse{{ $index }}"
-                                                aria-expanded="{{ $index == 0 ? 'true' : 'false' }}"
-                                                aria-controls="collapse{{ $index }}">
-                                                <div class="d-flex justify-content-between w-100 me-3">
-                                                    <span>
-                                                        <i class="bi bi-person-circle me-2"></i>
-                                                        <strong>{{ $feedback->nama_dosen }}</strong>
-                                                    </span>
-                                                    <span
-                                                        class="badge bg-{{ $feedback->rekomendasi == 'layak'
-                                                            ? 'success'
-                                                            : ($feedback->rekomendasi == 'perbaikan_minor'
-                                                                ? 'warning'
-                                                                : ($feedback->rekomendasi == 'perbaikan_mayor'
-                                                                    ? 'danger'
-                                                                    : 'dark')) }}">
-                                                        {{ $feedback->rekomendasi == 'layak'
-                                                            ? 'Layak Sidang'
-                                                            : ($feedback->rekomendasi == 'perbaikan_minor'
-                                                                ? 'Perbaikan Minor'
-                                                                : ($feedback->rekomendasi == 'perbaikan_mayor'
-                                                                    ? 'Perbaikan Mayor'
-                                                                    : 'Tidak Layak')) }}
-                                                    </span>
-                                                </div>
-                                            </button>
-                                        </h2>
-                                        <div id="collapse{{ $index }}"
-                                            class="accordion-collapse collapse {{ $index == 0 ? 'show' : '' }}"
-                                            data-bs-parent="#accordionFeedback">
-                                            <div class="accordion-body">
-                                                @if ($feedback->catatan_perbaikan)
-                                                    <div class="mb-3">
-                                                        <strong><i class="bi bi-chat-text me-1"></i> Catatan Perbaikan
-                                                            Umum:</strong>
-                                                        <p class="mt-1 mb-0">{{ $feedback->catatan_perbaikan }}</p>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Nama Dosen Penguji</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @php $totalKontribusi = 0; @endphp
+                                        @foreach ($feedbackPerDosenSkripsi as $index => $feedback)
+                                            <tr>
+                                                <td class="text-center">{{ $loop->iteration }}</td>
+                                                <td>{{ $feedback->nama_dosen }}</td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <button type="button" class="btn btn-sm btn-outline-info"
+                                                            onclick="showDetailFeedback({{ $feedback->id }})">
+                                                            <i class="bi bi-chat-dots"></i> Detail Feedback
+                                                        </button>
                                                     </div>
-                                                @endif
-
-                                                <div class="row">
-                                                    <div class="col-md-6">
-                                                        <div class="small text-muted mb-2">
-                                                            <i class="bi bi-calendar me-1"></i>
-                                                            {{ \Carbon\Carbon::parse($feedback->created_at)->format('d/m/Y H:i') }}
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6 text-md-end">
-                                                        @if ($feedback->file_catatan)
-                                                            <a href="{{ Storage::url($feedback->file_catatan) }}"
-                                                                target="_blank" class="btn btn-sm btn-outline-primary">
-                                                                <i class="bi bi-download"></i> Download File
-                                                            </a>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                                <div class="mt-3 alert alert-info">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <strong>Keterangan Huruf Mutu:</strong>
+                                            <ul class="mb-0 mt-1 small">
+                                                <li>A ( > 79.50 )</li>
+                                                <li>A- ( 75.50 – 79.50 )</li>
+                                                <li>B+ ( 71.50 – 75.49 )</li>
+                                                <li>B ( 67.50 – 71.49 )</li>
+                                                <li>B- ( 63.50 – 67.49 )</li>
+                                                <li>C+ ( 59.50 – 63.49 )</li>
+                                                <li>C ( 55.50 – 59.49 )</li>
+                                                <li>D ( 44.01 – 55.49 )</li>
+                                                <li>E ( ≤ 44.00 )</li>
+                                            </ul>
                                         </div>
                                     </div>
-                                @endforeach
+                                </div>
                             </div>
                         @else
                             <div class="empty-state">
@@ -485,7 +466,7 @@
         </div>
 
         <!-- ========== REKAPITULASI NILAI AKHIR SIDANG SKRIPSI (DISISIPKAN) ========== -->
-        <div class="row mb-4">
+        {{-- <div class="row mb-4">
             <div class="col-md-12">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header-custom">
@@ -514,37 +495,37 @@
                                     <tr>
                                         <th>No</th>
                                         <th>Nama Dosen Penguji</th>
-                                        {{-- <th>Bobot</th>
+                                        <th>Bobot</th>
                                         <th>Nilai yang Diberikan</th>
-                                        <th>Kontribusi</th> --}}
+                                        <th>Kontribusi</th>
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @php $totalKontribusi = 0; @endphp
                                     @foreach ($feedbackPerDosenSkripsi as $index => $feedback)
-                                        {{-- @php
+                                        @php
                                             $bobot = $feedback->bobot ?? 30;
                                             $nilaiAkhirPenguji = $feedback->nilai_akhir ?? 0;
                                             $kontribusi = ($nilaiAkhirPenguji * $bobot) / 100;
                                             $totalKontribusi += $kontribusi;
-                                        @endphp --}}
+                                        @endphp
                                         <tr>
                                             <td class="text-center">{{ $loop->iteration }}</td>
                                             <td>{{ $feedback->nama_dosen }}</td>
-                                            {{-- <td class="text-center">{{ $bobot }}%</td>
+                                            <td class="text-center">{{ $bobot }}%</td>
                                             <td class="text-center">{{ number_format($nilaiAkhirPenguji, 2) }}</td>
-                                            <td class="text-center">{{ number_format($kontribusi, 2) }}</td> --}}
+                                            <td class="text-center">{{ number_format($kontribusi, 2) }}</td>
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <button type="button" class="btn btn-sm btn-outline-info"
                                                         onclick="showDetailFeedback({{ $feedback->id }})">
                                                         <i class="bi bi-chat-dots"></i> Detail Feedback
                                                     </button>
-                                                    {{-- <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    <button type="button" class="btn btn-sm btn-outline-primary"
                                                         onclick="showDetailPenilaian({{ $feedback->id }})">
                                                         <i class="bi bi-clipboard-check"></i> Detail Nilai
-                                                    </button> --}}
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -589,7 +570,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <!-- Riwayat Pendaftaran -->
         <div class="row mb-4">
