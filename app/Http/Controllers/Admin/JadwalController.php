@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Exports\JadwalMetodologiExport;
 use App\Exports\JadwalSkripsiExport;
 use App\Exports\JadwalSkripsiTemplateExport;
+use App\Exports\NilaiSidangExport;
 use App\Http\Controllers\Controller;
 use App\Imports\JadwalSkripsiImport;
 use App\Models\AcademicPeriod;
@@ -411,5 +412,13 @@ class JadwalController extends Controller
         }
 
         return back()->with('success', $message);
+    }
+
+    public function exportNilaiSkripsi()
+    {
+        return Excel::download(
+            new NilaiSidangExport,
+            'nilai_sidang_skripsi_' . now()->format('Ymd_His') . '.xlsx'
+        );
     }
 }

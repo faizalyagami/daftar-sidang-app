@@ -160,7 +160,24 @@
                             </tbody>
                         </table>
                     </div>
-
+                    <div class="mt-3 alert alert-info">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Keterangan Huruf Mutu:</strong>
+                                <ul class="mb-0 mt-1 small">
+                                    <li>A ( > 79.50 )</li>
+                                    <li>A- ( 75.50 – 79.50 )</li>
+                                    <li>B+ ( 71.50 – 75.49 )</li>
+                                    <li>B ( 67.50 – 71.49 )</li>
+                                    <li>B- ( 63.50 – 67.49 )</li>
+                                    <li>C+ ( 59.50 – 63.49 )</li>
+                                    <li>C ( 55.50 – 59.49 )</li>
+                                    <li>D ( 44.01 – 55.49 )</li>
+                                    <li>E ( ≤ 44.00 )</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Catatan (Kritik/Saran)</label>
                         <textarea name="catatan" class="form-control {{ $isReadOnly ? 'readonly-mode' : '' }}" rows="3"

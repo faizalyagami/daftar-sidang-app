@@ -90,6 +90,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
             ->name('export-template-skripsi');
         Route::post('/import-skripsi', [JadwalController::class, 'importSkripsi'])
             ->name('import-skripsi');
+        Route::get('/export-nilai-skripsi', [JadwalController::class, 'exportNilaiSkripsi'])
+            ->name('export-nilai-skripsi');
     });
 
     Route::resource('aspek-penilaian', \App\Http\Controllers\Admin\AspekPenilaianController::class)

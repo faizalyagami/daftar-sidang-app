@@ -56,62 +56,6 @@
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
-
-                                        <!-- Modal Edit -->
-                                        <div class="modal fade" id="editModal{{ $a->id }}" tabindex="-1">
-                                            <div class="modal-dialog">
-                                                <form action="{{ route('admin.aspek-penilaian.update', $a->id) }}"
-                                                    method="POST" class="modal-content">
-                                                    @csrf @method('PUT')
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Edit Aspek</h5>
-                                                        <button type="button" class="btn-close"
-                                                            data-bs-dismiss="modal"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <div class="mb-3">
-                                                            <label>Kategori</label>
-                                                            <select name="kategori" class="form-select" required>
-                                                                <option value="Skripsi"
-                                                                    {{ $a->kategori == 'Skripsi' ? 'selected' : '' }}>
-                                                                    Skripsi</option>
-                                                                <option value="Presentasi"
-                                                                    {{ $a->kategori == 'Presentasi' ? 'selected' : '' }}>
-                                                                    Presentasi</option>
-                                                            </select>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label>Nama Aspek</label>
-                                                            <input type="text" name="nama_aspek" class="form-control"
-                                                                value="{{ $a->nama_aspek }}" required>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label>Bobot</label>
-                                                            <input type="number" name="bobot" class="form-control"
-                                                                value="{{ $a->bobot }}" min="1" required>
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label>Urutan</label>
-                                                            <input type="number" name="urutan" class="form-control"
-                                                                value="{{ $a->urutan }}">
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label>Status</label>
-                                                            <select name="is_active" class="form-select">
-                                                                <option value="1"
-                                                                    {{ $a->is_active ? 'selected' : '' }}>Aktif</option>
-                                                                <option value="0"
-                                                                    {{ !$a->is_active ? 'selected' : '' }}>Nonaktif
-                                                                </option>
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-primary">Simpan</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -124,6 +68,84 @@
                 </div>
             </div>
         </div>
+
+        {{-- Modal Edit --}}
+        @foreach ($aspeks as $a)
+            <div class="modal fade" id="editModal{{ $a->id }}" tabindex="-1"
+                aria-labelledby="editModalLabel{{ $a->id }}" aria-hidden="true">
+
+                <div class="modal-dialog">
+                    <form action="{{ route('admin.aspek-penilaian.update', $a->id) }}" method="POST" class="modal-content">
+
+                        @csrf
+                        @method('PUT')
+
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="editModalLabel{{ $a->id }}">
+                                Edit Aspek
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Kategori</label>
+                                <select name="kategori" class="form-select" required>
+                                    <option value="Skripsi" {{ $a->kategori == 'Skripsi' ? 'selected' : '' }}>
+                                        Skripsi
+                                    </option>
+                                    <option value="Presentasi" {{ $a->kategori == 'Presentasi' ? 'selected' : '' }}>
+                                        Presentasi
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Nama Aspek</label>
+                                <input type="text" name="nama_aspek" class="form-control" value="{{ $a->nama_aspek }}"
+                                    required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Bobot</label>
+                                <input type="number" name="bobot" class="form-control" value="{{ $a->bobot }}"
+                                    min="1" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Urutan</label>
+                                <input type="number" name="urutan" class="form-control" value="{{ $a->urutan }}">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select name="is_active" class="form-select">
+                                    <option value="1" {{ $a->is_active ? 'selected' : '' }}>
+                                        Aktif
+                                    </option>
+                                    <option value="0" {{ !$a->is_active ? 'selected' : '' }}>
+                                        Nonaktif
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                Batal
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i> Simpan
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        @endforeach
+
     </div>
 
     <!-- Modal Tambah -->

@@ -80,20 +80,53 @@
                     <!-- ============================================== -->
                     <div class="tab-pane active" id="skripsi">
                         <div class="card">
+
                             <div class="card-header-custom d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">Daftar Mahasiswa yang Layak Sidang</h5>
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('admin.jadwal.export-skripsi') }}" class="btn btn-primary btn-sm">
-                                        <i class="bi bi-file-earmark-excel"></i> Export Jadwal Terisi
-                                    </a>
-                                    <a href="{{ route('admin.jadwal.export-template-skripsi') }}"
-                                        class="btn btn-success btn-sm">
-                                        <i class="bi bi-download"></i> Download Template Excel
-                                    </a>
-                                    <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal"
-                                        data-bs-target="#importJadwalModal">
-                                        <i class="bi bi-upload"></i> Import Jadwal
-                                    </button>
+                                    <div class="dropdown">
+                                        <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-download"></i> Export
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a href="{{ route('admin.jadwal.export-nilai-skripsi') }}"
+                                                    class="dropdown-item" title="Export daftar nilai sidang skripsi">
+                                                    <i class="bi bi-award me-2"></i>
+                                                    Export Nilai Sidang
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('admin.jadwal.export-skripsi') }}" class="dropdown-item">
+                                                    <i class="bi bi-file-earmark-excel me-2"></i>
+                                                    Export Jadwal Terisi
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('admin.jadwal.export-template-skripsi') }}"
+                                                    class="dropdown-item">
+                                                    <i class="bi bi-file-earmark-arrow-down me-2"></i>
+                                                    Download Template Excel
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-warning btn-sm dropdown-toggle" type="button"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-upload"></i> Import
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <button type="button" class="dropdown-item" data-bs-toggle="modal"
+                                                    data-bs-target="#importJadwalModal">
+                                                    <i class="bi bi-calendar-plus me-2"></i>
+                                                    Import Jadwal
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                             <div class="card-body">
@@ -208,7 +241,9 @@
                                                         @if ($jadwal)
                                                             @if ($jadwal->is_locked)
                                                                 <span class="badge bg-danger"><i
-                                                                        class="bi bi-lock-fill"></i> Terkunci</span>
+                                                                        class="bi bi-lock-fill"></i> Terkunci <br>
+                                                                    (Sudah dinilai)
+                                                                </span>
                                                             @else
                                                                 <span class="badge bg-success">Terjadwal</span>
                                                             @endif
