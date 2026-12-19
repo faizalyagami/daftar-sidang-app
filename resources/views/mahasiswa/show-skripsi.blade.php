@@ -59,6 +59,11 @@
             background: #ffe0e0;
         }
 
+        .document-card.empty-doc {
+            border-left-color: #ffc107;
+            background: #fff8e1;
+        }
+
         .revision-badge {
             position: absolute;
             top: 10px;
@@ -124,6 +129,22 @@
 
         .revision-note strong {
             color: #856404;
+        }
+
+        .doc-icon-eye {
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+
+        .document-card:hover .doc-icon-eye {
+            transform: scale(1.2);
+        }
+
+        .link-preview {
+            font-size: 11px;
+            color: #6c757d;
+            word-break: break-all;
+            max-width: 200px;
         }
     </style>
 
@@ -207,7 +228,28 @@
                         foreach ($revisiList as $r) {
                             $revisiMap[$r['dokumen']] = $r['komentar'];
                         }
+
+                        // Ringkasan sumber dokumen
+                        $jmlGdrive = $pendaftaran->dokumen->filter(fn($d) => !empty($d->link_url))->count();
+                        $jmlUpload = $pendaftaran->dokumen
+                            ->filter(fn($d) => !empty($d->file_path) && empty($d->link_url))
+                            ->count();
+                        $jmlKosong = $pendaftaran->dokumen
+                            ->filter(fn($d) => empty($d->link_url) && empty($d->file_path))
+                            ->count();
                     @endphp
+
+                    {{-- Ringkasan sumber dokumen --}}
+                    @if ($jmlGdrive > 0)
+                        <div class="alert alert-danger py-2 px-3 mb-3 small">
+                            <i class="bi bi-google me-1"></i>
+                            <strong>{{ $jmlGdrive }}</strong> dokumen berupa link Google Drive
+                            @if ($jmlUpload > 0)
+                                · <i class="bi bi-cloud-upload ms-2 me-1"></i> <strong>{{ $jmlUpload }}</strong> upload
+                                file
+                            @endif
+                        </div>
+                    @endif
 
                     @forelse($pendaftaran->dokumen as $dokumen)
                         @php
@@ -264,138 +306,209 @@
                                 default:
                                     $namaDokumen = str_replace('_', ' ', ucfirst($dokumen->jenis_dokumen));
                             }
+
                             $isRevisi = isset($revisiMap[$namaDokumen]);
                             $komentarRevisi = $isRevisi ? $revisiMap[$namaDokumen] : '';
+
+                            // ✅ Deteksi sumber dokumen
+                            $isGdrive = !empty($dokumen->link_url);
+                            $isUpload = !empty($dokumen->file_path) && empty($dokumen->link_url);
+                            $isKosong = empty($dokumen->link_url) && empty($dokumen->file_path);
+
+                            $dokumenUrl = $isGdrive
+                                ? $dokumen->link_url
+                                : ($isUpload
+                                    ? \Illuminate\Support\Facades\Storage::url($dokumen->file_path)
+                                    : null);
                         @endphp
-                        <a href="{{ Storage::url($dokumen->file_path) }}" target="_blank" class="text-decoration-none">
-                            <div class="document-card {{ $isRevisi ? 'revision' : '' }}">
-                                @if ($isRevisi)
-                                    <span class="revision-badge">
-                                        <i class="bi bi-exclamation-triangle-fill"></i> Perbaiki
-                                    </span>
-                                @endif
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <div class="document-name">
-                                            @switch($dokumen->jenis_dokumen)
-                                                @case('bukti_pembayaran_registrasi')
-                                                    <i class="bi bi-receipt me-1"></i> Bukti Pembayaran Registrasi Terakhir
-                                                @break
 
-                                                @case('bukti_pembayaran_sidang')
-                                                    <i class="bi bi-cash-stack me-1"></i> Bukti Pembayaran Sidang
-                                                @break
+                        {{-- Card: link untuk buka (jika ada URL), atau div biasa jika kosong --}}
+                        @if ($dokumenUrl)
+                            <a href="{{ $dokumenUrl }}" target="_blank" rel="noopener" class="text-decoration-none">
+                            @else
+                                <div class="text-decoration-none">
+                        @endif
+                        <div class="document-card {{ $isRevisi ? 'revision' : '' }} {{ $isKosong ? 'empty-doc' : '' }}">
+                            @if ($isRevisi)
+                                <span class="revision-badge">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Perbaiki
+                                </span>
+                            @endif
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1 me-2" style="min-width: 0;">
+                                    <div class="document-name">
+                                        @switch($dokumen->jenis_dokumen)
+                                            @case('bukti_pembayaran_registrasi')
+                                                <i class="bi bi-receipt me-1"></i> Bukti Pembayaran Registrasi Terakhir
+                                            @break
 
-                                                @case('bukti_pembayaran_skripsi')
-                                                    <i class="bi bi-credit-card me-1"></i> Bukti Pembayaran Skripsi
-                                                @break
+                                            @case('bukti_pembayaran_sidang')
+                                                <i class="bi bi-cash-stack me-1"></i> Bukti Pembayaran Sidang
+                                            @break
 
-                                                @case('frs')
-                                                    <i class="bi bi-table me-1"></i> Formulir Rencana Studi (FRS)
-                                                @break
+                                            @case('bukti_pembayaran_skripsi')
+                                                <i class="bi bi-credit-card me-1"></i> Bukti Pembayaran Skripsi
+                                            @break
 
-                                                @case('transkrip_nilai')
-                                                    <i class="bi bi-file-text me-1"></i> Transkrip Nilai
-                                                @break
+                                            @case('frs')
+                                                <i class="bi bi-table me-1"></i> Formulir Rencana Studi (FRS)
+                                            @break
 
-                                                @case('surat_bebas_perpus')
-                                                    <i class="bi bi-building me-1"></i> Surat Bebas Perpustakaan
-                                                @break
+                                            @case('transkrip_nilai')
+                                                <i class="bi bi-file-text me-1"></i> Transkrip Nilai
+                                            @break
 
-                                                @case('surat_bebas_alat_tes')
-                                                    <i class="bi bi-flask me-1"></i> Surat Bebas Alat Tes
-                                                @break
+                                            @case('surat_bebas_perpus')
+                                                <i class="bi bi-building me-1"></i> Surat Bebas Perpustakaan
+                                            @break
 
-                                                @case('sertifikat_pesantren')
-                                                    <i class="bi bi-mosque me-1"></i> Sertifikat Pesantren
-                                                @break
+                                            @case('surat_bebas_alat_tes')
+                                                <i class="bi bi-flask me-1"></i> Surat Bebas Alat Tes
+                                            @break
 
-                                                @case('sertifikat_sks_non_akademik')
-                                                    <i class="bi bi-award me-1"></i> Sertifikat SKS Non Akademik
-                                                @break
+                                            @case('sertifikat_pesantren')
+                                                <i class="bi bi-mosque me-1"></i> Sertifikat Pesantren
+                                            @break
 
-                                                @case('surat_lolos_turnitin')
-                                                    <i class="bi bi-percent me-1"></i> Surat Lolos Turnitin
-                                                @break
+                                            @case('sertifikat_sks_non_akademik')
+                                                <i class="bi bi-award me-1"></i> Sertifikat SKS Non Akademik
+                                            @break
 
-                                                @case('sertifikat_toefl')
-                                                    <i class="bi bi-globe me-1"></i> Sertifikat TOEFL
-                                                @break
+                                            @case('surat_lolos_turnitin')
+                                                <i class="bi bi-percent me-1"></i> Surat Lolos Turnitin
+                                            @break
 
-                                                @case('pas_foto')
-                                                    <i class="bi bi-image me-1"></i> Pas Foto
-                                                @break
+                                            @case('sertifikat_toefl')
+                                                <i class="bi bi-globe me-1"></i> Sertifikat TOEFL
+                                            @break
 
-                                                @case('buku_bimbingan')
-                                                    <i class="bi bi-book me-1"></i> Buku Bimbingan
-                                                @break
+                                            @case('pas_foto')
+                                                <i class="bi bi-image me-1"></i> Pas Foto
+                                            @break
 
-                                                @case('surat_perbaikan')
-                                                    <i class="bi bi-pencil-square me-1"></i> Surat Perbaikan
-                                                @break
+                                            @case('buku_bimbingan')
+                                                <i class="bi bi-book me-1"></i> Buku Bimbingan
+                                            @break
 
-                                                @case('surat_ijin_sidang')
-                                                    <i class="bi bi-file-check me-1"></i> Surat Ijin Sidang
-                                                @break
+                                            @case('surat_perbaikan')
+                                                <i class="bi bi-pencil-square me-1"></i> Surat Perbaikan
+                                            @break
 
-                                                @case('berkas_skripsi')
-                                                    <i class="bi bi-file-pdf me-1 text-danger"></i> Berkas Skripsi
-                                                @break
+                                            @case('surat_ijin_sidang')
+                                                <i class="bi bi-file-check me-1"></i> Surat Ijin Sidang
+                                            @break
 
-                                                default:
+                                            @case('berkas_skripsi')
+                                                <i class="bi bi-file-pdf me-1 text-danger"></i> Berkas Skripsi
+                                            @break
+
+                                            @default
                                                 <i class="bi bi-file-earmark me-1"></i>
                                                 {{ str_replace('_', ' ', ucfirst($dokumen->jenis_dokumen)) }}
-                                            @endswitch
-                                        </div>
-                                        <div class="document-date">
-                                            <i class="bi bi-clock"></i>
-                                            {{ \Carbon\Carbon::parse($dokumen->created_at)->format('d/m/Y H:i') }}
-                                        </div>
-                                        @if ($isRevisi)
-                                            <div class="revision-note mt-2">
-                                                <i class="bi bi-chat-dots me-1"></i>
-                                                <strong>Catatan Revisi:</strong> {{ $komentarRevisi }}
-                                            </div>
-                                        @endif
+                                        @endswitch
                                     </div>
-                                    <i class="bi bi-download text-primary"></i>
-                                </div>
-                            </div>
-                        </a>
-                        @empty
-                            <div class="text-center py-4 text-muted">
-                                <i class="bi bi-inbox fs-1"></i>
-                                <p class="mt-2 mb-0">Tidak ada dokumen</p>
-                            </div>
-                        @endforelse
-                    </div>
 
-                    @if ($pendaftaran->status == 'revision')
-                        <div class="detail-section">
-                            <div class="detail-title">
-                                <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
-                                Tindakan yang Diperlukan
+                                    {{-- Info sumber dokumen --}}
+                                    @if ($isGdrive)
+                                        <div class="link-preview mt-1" title="{{ $dokumen->link_url }}">
+                                            <i class="bi bi-link-45deg"></i> {{ $dokumen->link_url }}
+                                        </div>
+                                        <span class="badge bg-danger mt-1" style="font-size: 10px;">
+                                            <i class="bi bi-google"></i> Google Drive
+                                        </span>
+                                    @elseif ($isUpload)
+                                        <div class="document-date mt-1">
+                                            <i class="bi bi-paperclip"></i>
+                                            <span class="text-truncate" title="{{ basename($dokumen->file_path) }}">
+                                                {{ basename($dokumen->file_path) }}
+                                            </span>
+                                        </div>
+                                        <span class="badge bg-secondary mt-1" style="font-size: 10px;">
+                                            <i class="bi bi-cloud-upload"></i> File Upload
+                                        </span>
+                                    @else
+                                        <div class="document-date mt-1 text-warning fst-italic">
+                                            <i class="bi bi-exclamation-triangle"></i> Belum ada dokumen
+                                        </div>
+                                    @endif
+
+                                    <div class="document-date mt-1">
+                                        <i class="bi bi-clock"></i>
+                                        {{ \Carbon\Carbon::parse($dokumen->created_at)->format('d/m/Y H:i') }}
+                                    </div>
+
+                                    @if ($isRevisi)
+                                        <div class="revision-note mt-2">
+                                            <i class="bi bi-chat-dots me-1"></i>
+                                            <strong>Catatan Revisi:</strong> {{ $komentarRevisi }}
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- ✅ Icon mata untuk lihat --}}
+                                @if ($dokumenUrl)
+                                    @if ($isGdrive)
+                                        <i class="bi bi-eye-fill text-danger doc-icon-eye"
+                                            title="Buka link Google Drive"></i>
+                                    @else
+                                        <i class="bi bi-eye-fill text-primary doc-icon-eye" title="Lihat dokumen"></i>
+                                    @endif
+                                @else
+                                    <i class="bi bi-eye-slash text-muted doc-icon-eye" title="Dokumen belum tersedia"></i>
+                                @endif
                             </div>
-                            <div class="alert alert-danger mb-3">
-                                <i class="bi bi-info-circle-fill me-2"></i>
-                                Dokumen yang diberi tanda <strong class="text-danger">"Perbaiki"</strong> wajib diupload ulang
-                                sesuai catatan reviewer.
-                            </div>
-                            @php
-                                $pendaftaranId = $pendaftaran->id;
-                            @endphp
+                        </div>
+                        @if ($dokumenUrl)
+                            </a>
+                        @else
+                </div>
+                @endif
+                @empty
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2 mb-0">Tidak ada dokumen</p>
+                    </div>
+                    @endforelse
+                </div>
+
+                @if ($pendaftaran->status == 'revision')
+                    <div class="detail-section">
+                        <div class="detail-title">
+                            <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+                            Tindakan yang Diperlukan
+                        </div>
+                        <div class="alert alert-danger mb-3">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            Dokumen yang diberi tanda <strong class="text-danger">"Perbaiki"</strong> wajib diperbarui
+                            sesuai catatan reviewer.
+                        </div>
+                        @php
+                            $pendaftaranId = $pendaftaran->id;
+                            // ✅ Deteksi mode: gdrive / upload
+                            $isModeGdrive =
+                                $pendaftaran->dokumen->whereNotNull('link_url')->where('link_url', '!=', '')->count() >
+                                0;
+                        @endphp
+
+                        @if ($isModeGdrive)
+                            <a href="{{ route('mahasiswa.skripsi-gdrive.edit', $pendaftaranId) }}"
+                                class="btn btn-revision w-100">
+                                <i class="bi bi-google"></i> Perbarui Link Google Drive
+                            </a>
+                        @else
                             <a href="{{ route('mahasiswa.edit-skripsi', $pendaftaranId) }}" class="btn btn-revision w-100">
                                 <i class="bi bi-upload"></i> Upload Ulang Dokumen Revisi
                             </a>
-                        </div>
-                    @endif
-
-                    <div class="detail-section">
-                        <a href="{{ route('mahasiswa.dashboard') }}" class="btn btn-back w-100">
-                            <i class="bi bi-arrow-left me-2"></i>Kembali ke Dashboard
-                        </a>
+                        @endif
                     </div>
+                @endif
+
+                <div class="detail-section">
+                    <a href="{{ route('mahasiswa.dashboard') }}" class="btn btn-back w-100">
+                        <i class="bi bi-arrow-left me-2"></i>Kembali ke Dashboard
+                    </a>
                 </div>
             </div>
+        </div>
         </div>
     @endsection

@@ -33,7 +33,7 @@ class ReviewerController extends Controller
         $reviewerId = Auth::id();
 
         // Ambil pendaftaran skripsi yang diassign ke reviewer ini
-        $skripsi = PendaftaranSkripsi::with('mahasiswa.user')
+        $skripsi = PendaftaranSkripsi::with('mahasiswa.user', 'dokumen')
             ->where('reviewer_id', $reviewerId)
             ->whereIn('status', ['review', 'revision'])
             ->latest()

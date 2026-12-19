@@ -11,7 +11,10 @@ use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Dosen\DashboardController;
 use App\Http\Controllers\Dosen\PenilaianController;
 use App\Http\Controllers\Dosen\DosenController;
+use App\Http\Controllers\MahasiswaSkripsiGdriveController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReviewerSkripsiGdriveController;
+use Illuminate\Support\Facades\Auth;
 
 // Guest routes
 Route::get('/', function () {
@@ -110,6 +113,10 @@ Route::middleware(['auth'])->prefix('reviewer')->name('reviewer.')->group(functi
     Route::post('/metodologi/{id}/review', [ReviewerController::class, 'submitMetodologiReview'])->name('metodologi.submit');
     Route::post('/metodologi/{id}/approve', [ReviewerController::class, 'approveMetodologi'])->name('metodologi.approve');
     Route::post('/metodologi/{id}/reject', [ReviewerController::class, 'rejectMetodologi'])->name('metodologi.reject');
+    Route::get('/skripsi-gdrive/{id}', [ReviewerSkripsiGdriveController::class, 'review'])
+        ->name('skripsi-gdrive.review');
+    Route::post('/skripsi-gdrive/{id}/review', [ReviewerSkripsiGdriveController::class, 'submitReview'])
+        ->name('skripsi-gdrive.submit');
 });
 
 // Mahasiswa routes
@@ -125,6 +132,14 @@ Route::middleware(['auth'])->prefix('mahasiswa')->name('mahasiswa.')->group(func
     Route::put('/update-skripsi/{id}', [MahasiswaController::class, 'updateSkripsi'])->name('update-skripsi');
     Route::get('/feedback/{id}/detail', [MahasiswaController::class, 'detailFeedback'])->name('mahasiswa.detail.feedback');
     Route::get('/penilaian/{id}/detail', [MahasiswaController::class, 'detailPenilaian'])->name('mahasiswa.detail.penilaian');
+    Route::get('/daftar-skripsi-gdrive', [MahasiswaSkripsiGdriveController::class, 'create'])
+        ->name('skripsi-gdrive.create');
+    Route::post('/daftar-skripsi-gdrive', [MahasiswaSkripsiGdriveController::class, 'store'])
+        ->name('skripsi-gdrive.store');
+    Route::get('/edit-skripsi-gdrive/{id}', [MahasiswaSkripsiGdriveController::class, 'edit'])
+        ->name('skripsi-gdrive.edit');
+    Route::put('/update-skripsi-gdrive/{id}', [MahasiswaSkripsiGdriveController::class, 'update'])
+        ->name('skripsi-gdrive.update');
 });
 
 Route::middleware(['auth'])->group(function () {

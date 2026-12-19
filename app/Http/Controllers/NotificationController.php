@@ -3,41 +3,48 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
-use App\Helpers\NotificationHelper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $notifications = Notification::where('user_id', auth()->id())
-            ->latest()
-            ->paginate(20);
+        $query = Notification::where('user_id', Auth::id())->latest();
 
-        return view('notifications.index', compact('notifications'));
-    }
+        if ($request->get('filter') === 'unread') {
+            $query->where('is_read', false);
+        }
 
-    public function markAllRead()
-    {
-        Notification::where('user_id', auth()->id())
-            ->where('is_read', false)
-            ->update(['is_read' => true]);
+        $notifications = $query->paginate(15);
+        $unreadCount   = Notification::where('user_id', Auth::id())->where('is_read', false)->count();
 
-        return response()->json(['success' => true]);
+        return view('notifications.index', compact('notifications', 'unreadCount'));
     }
 
     public function markAsRead($id)
     {
-        $notification = Notification::where('user_id', auth()->id())
-            ->findOrFail($id);
-        $notification->update(['is_read' => true]);
+        $notif = Notification::where('user_id', Auth::id())->findOrFail($id);
+        $notif->update(['is_read' => true]);
 
-        return response()->json(['success' => true]);
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'link' => $notif->link]);
+        }
+        return $notif->link ? redirect($notif->link) : back();
+    }
+
+    public function markAllRead()
+    {
+        Notification::where('user_id', Auth::id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return back()->with('success', 'Semua notifikasi telah ditandai sudah dibaca.');
     }
 
     public function unreadCount()
     {
-        $count = NotificationHelper::getUnreadCount();
+        $count = Notification::where('user_id', Auth::id())->where('is_read', false)->count();
         return response()->json(['count' => $count]);
     }
 }

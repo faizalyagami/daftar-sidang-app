@@ -114,6 +114,11 @@
             margin: 0 5px;
         }
 
+        .btn-eye-gdrive:hover,
+        .btn-eye-upload:hover {
+            transform: translateY(-2px);
+        }
+
         @media (max-width: 768px) {
             .btn-action {
                 width: 100%;
@@ -260,7 +265,6 @@
                     </div>
 
                     @if ($pendaftaran->status == 'pending')
-                        {{-- PERBAIKAN DI SINI --}}
                         <a href="{{ route('admin.pendaftaran.assign-form', ['type' => 'skripsi', 'id' => $pendaftaran->id]) }}"
                             class="btn btn-primary btn-action w-100 mb-2">
                             <i class="bi bi-send"></i> Assign ke Reviewer
@@ -384,12 +388,32 @@
                 Dokumen yang Diupload
             </div>
 
+            {{-- Ringkasan sumber dokumen --}}
+            @php
+                $jmlGdrive = $pendaftaran->dokumen->filter(fn($d) => !empty($d->link_url))->count();
+                $jmlUpload = $pendaftaran->dokumen
+                    ->filter(fn($d) => !empty($d->file_path) && empty($d->link_url))
+                    ->count();
+                $jmlKosong = $pendaftaran->dokumen
+                    ->filter(fn($d) => empty($d->link_url) && empty($d->file_path))
+                    ->count();
+            @endphp
+
+            <div class="alert alert-secondary d-flex gap-3 small py-2 px-3 mb-3 flex-wrap">
+                <span><i class="bi bi-google text-danger"></i> <strong>{{ $jmlGdrive }}</strong> link Google
+                    Drive</span>
+                @if ($jmlKosong > 0)
+                    <span class="text-warning"><i class="bi bi-exclamation-triangle"></i>
+                        <strong>{{ $jmlKosong }}</strong> belum tersedia</span>
+                @endif
+            </div>
+
             <div class="row">
                 @foreach ($pendaftaran->dokumen as $dokumen)
                     <div class="col-md-6 col-lg-4">
                         <div class="document-card">
                             <div class="d-flex justify-content-between align-items-start">
-                                <div>
+                                <div class="flex-grow-1 me-2" style="min-width: 0;">
                                     <div class="document-name">
                                         @switch($dokumen->jenis_dokumen)
                                             @case('bukti_pembayaran_registrasi')
@@ -456,19 +480,64 @@
                                                 <i class="bi bi-file-pdf text-danger"></i> Berkas Skripsi
                                             @break
 
-                                            default:
-                                            <i class="bi bi-file-earmark text-primary"></i>
-                                            {{ str_replace('_', ' ', ucfirst($dokumen->jenis_dokumen)) }}
+                                            @default
+                                                <i class="bi bi-file-earmark text-primary"></i>
+                                                {{ str_replace('_', ' ', ucfirst($dokumen->jenis_dokumen)) }}
                                         @endswitch
                                     </div>
-                                    <div class="document-file mt-1">
-                                        <small>{{ basename($dokumen->file_path) }}</small>
-                                    </div>
+
+                                    {{-- Info sumber dokumen --}}
+                                    @if ($dokumen->link_url)
+                                        <div class="document-file mt-1">
+                                            <small class="text-truncate d-block" style="max-width: 220px;"
+                                                title="{{ $dokumen->link_url }}">
+                                                <i class="bi bi-link-45deg"></i>
+                                                {{ $dokumen->link_url }}
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-danger mt-1" style="font-size: 10px;">
+                                            <i class="bi bi-google"></i> Google Drive
+                                        </span>
+                                    @elseif ($dokumen->file_path)
+                                        <div class="document-file mt-1">
+                                            <small class="text-truncate d-block" style="max-width: 220px;"
+                                                title="{{ basename($dokumen->file_path) }}">
+                                                <i class="bi bi-paperclip"></i>
+                                                {{ basename($dokumen->file_path) }}
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-secondary mt-1" style="font-size: 10px;">
+                                            <i class="bi bi-cloud-upload"></i> File Upload
+                                        </span>
+                                    @else
+                                        <div class="document-file mt-1">
+                                            <small class="text-muted fst-italic">Belum ada dokumen</small>
+                                        </div>
+                                        <span class="badge bg-warning text-dark mt-1" style="font-size: 10px;">
+                                            <i class="bi bi-exclamation-triangle"></i> Kosong
+                                        </span>
+                                    @endif
                                 </div>
-                                <a href="{{ Storage::url($dokumen->file_path) }}" target="_blank"
-                                    class="btn-download btn-sm">
-                                    <i class="bi bi-download"></i>
-                                </a>
+
+                                {{-- Tombol aksi: icon eye untuk lihat --}}
+                                <div class="d-flex flex-column gap-1">
+                                    @if ($dokumen->link_url)
+                                        <a href="{{ $dokumen->link_url }}" target="_blank" rel="noopener"
+                                            class="btn btn-sm btn-outline-danger" title="Buka link Google Drive">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    @elseif ($dokumen->file_path)
+                                        <a href="{{ Storage::url($dokumen->file_path) }}" target="_blank"
+                                            class="btn btn-sm btn-outline-primary" title="Lihat dokumen">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    @else
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                                            title="Dokumen belum tersedia">
+                                            <i class="bi bi-eye-slash"></i>
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>

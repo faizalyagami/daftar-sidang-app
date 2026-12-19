@@ -634,7 +634,7 @@
                             $pendaftaranId = $pendaftaranSkripsi->first() ? $pendaftaranSkripsi->first()->id : null;
                         @endphp
                         @if ($pendaftaranId)
-                            <a href="{{ route('mahasiswa.edit-skripsi', $pendaftaranId) }}"
+                            <a href="{{ route('mahasiswa.skripsi-gdrive.edit', $pendaftaranId) }}"
                                 class="btn btn-warning btn-sm mt-2">
                                 <i class="bi bi-upload"></i> Upload Ulang Dokumen
                             </a>

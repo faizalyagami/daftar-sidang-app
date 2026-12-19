@@ -171,16 +171,18 @@
                             @endif
                         </a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('mahasiswa.daftar-skripsi*') ? 'active' : '' }}"
-                            href="{{ route('mahasiswa.daftar-skripsi') }}">
+                        <a class="nav-link {{ request()->routeIs('mahasiswa.skripsi-gdrive*') ? 'active' : '' }}"
+                            href="{{ route('mahasiswa.skripsi-gdrive.create') }}">
                             <i class="bi bi-file-earmark-text"></i>
                             <span>Sidang Skripsi</span>
-                            @if (request()->routeIs('mahasiswa.daftar-skripsi*'))
+                            @if (request()->routeIs('mahasiswa.skripsi-gdrive*'))
                                 <span class="nav-indicator"></span>
                             @endif
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('mahasiswa.daftar-metodologi*') ? 'active' : '' }}"
                             href="{{ route('mahasiswa.daftar-metodologi') }}">
