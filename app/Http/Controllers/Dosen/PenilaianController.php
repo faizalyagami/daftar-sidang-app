@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dosen;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicPeriod;
 use App\Models\FeedbackSkripsi;
 use App\Models\JadwalSkripsi;
 use App\Models\PenilaianSkripsi;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Models\AspekPenilaianSkripsi;
+use App\Models\Gelombang;
 use App\Models\PenilaianSkripsiDetail;
 
 class PenilaianController extends Controller
@@ -30,7 +32,8 @@ class PenilaianController extends Controller
         });
     }
 
-    public function index()
+
+    public function index(Request $request)
     {
         $dosen = Auth::user()->dosen;
 
@@ -40,23 +43,96 @@ class PenilaianController extends Controller
 
         $dosenId = $dosen->id;
 
-        $jadwal = JadwalSkripsi::with(['pendaftaran.mahasiswa.user', 'penilaian', 'feedback'])
+        $request->validate([
+            'tanggal' => 'nullable|date',
+            'academic_period_id' => 'nullable|exists:academic_periods,id',
+            'gelombang_id' => 'nullable|exists:gelombangs,id',
+            'npm' => 'nullable|string|max:30',
+            'status' => 'nullable|in:belum,siap,selesai',
+        ]);
+
+        $query = JadwalSkripsi::with([
+            'pendaftaran.mahasiswa.user',
+            'pendaftaran.gelombang.academicPeriod',
+            'penilaian',
+            'feedback',
+        ])
             ->where(function ($query) use ($dosenId) {
                 $query->where('dosen_penguji_1_id', $dosenId)
                     ->orWhere('dosen_penguji_2_id', $dosenId)
                     ->orWhere('dosen_penguji_3_id', $dosenId);
-            })
-            ->get();
+            });
+
+        // Filter tanggal sidang
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal', $request->tanggal);
+        }
+
+        // Filter periode akademik melalui gelombang
+        if ($request->filled('academic_period_id')) {
+            $query->whereHas('pendaftaran.gelombang', function ($q) use ($request) {
+                $q->where('academic_period_id', $request->academic_period_id);
+            });
+        }
+
+        // Filter gelombang / term
+        if ($request->filled('gelombang_id')) {
+            $query->whereHas('pendaftaran.gelombang', function ($q) use ($request) {
+                $q->where('id', $request->gelombang_id);
+            });
+        }
+
+        // Filter NPM mahasiswa
+        if ($request->filled('npm')) {
+            $query->whereHas('pendaftaran.mahasiswa', function ($q) use ($request) {
+                $q->where('npm', 'like', '%' . $request->npm . '%');
+            });
+        }
+
+        // Filter status penilaian dosen yang sedang login
+        if ($request->status === 'selesai') {
+            $query->whereHas('penilaian', function ($q) use ($dosenId) {
+                $q->where('dosen_id', $dosenId)
+                    ->where('is_completed', true);
+            });
+        } elseif ($request->status === 'siap') {
+            $query->whereHas('feedback', function ($q) use ($dosenId) {
+                $q->where('dosen_id', $dosenId)
+                    ->where('is_completed', true);
+            })->whereDoesntHave('penilaian', function ($q) use ($dosenId) {
+                $q->where('dosen_id', $dosenId)
+                    ->where('is_completed', true);
+            });
+        } elseif ($request->status === 'belum') {
+            $query->whereDoesntHave('feedback', function ($q) use ($dosenId) {
+                $q->where('dosen_id', $dosenId)
+                    ->where('is_completed', true);
+            });
+        }
+
+        $jadwal = $query->orderBy('tanggal', 'desc')->get();
 
         $rekapitulasi = RekapitulasiNilaiSkripsi::whereIn(
             'jadwal_skripsi_id',
             $jadwal->pluck('id')
-        )
-            ->get()
-            ->keyBy('jadwal_skripsi_id');
+        )->get()->keyBy('jadwal_skripsi_id');
 
-        return view('dosen.penilaian.index', compact('jadwal', 'rekapitulasi'));
+        $periods = AcademicPeriod::orderBy('tahun_akademik', 'desc')
+            ->orderBy('semester')
+            ->get();
+
+        $gelombangs = Gelombang::with('academicPeriod')
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return view('dosen.penilaian.index', compact(
+            'jadwal',
+            'rekapitulasi',
+            'periods',
+            'gelombangs'
+        ));
     }
+
 
     public function create($id)
     {

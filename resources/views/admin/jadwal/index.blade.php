@@ -74,6 +74,13 @@
                     </li>
                 </ul>
 
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <small class="text-muted">
+                        <i class="bi bi-arrows me-1"></i>
+                        Geser tabel ke kanan atau kiri untuk melihat seluruh kolom.
+                    </small>
+                </div>
+
                 <div class="tab-content">
                     <!-- ============================================== -->
                     <!-- TAB SKRIPSI -->
@@ -215,7 +222,7 @@
                                                     </td>
 
                                                     <td>{{ $item->mahasiswa->npm }}</td>
-                                                    <td>{{ $item->mahasiswa->user->name }}</td>
+                                                    <td class="kolom-nama">{{ $item->mahasiswa->user->name }}</td>
                                                     <td>
                                                         <span title="{{ $item->judul_skripsi }}">
                                                             {{ Str::limit($item->judul_skripsi, 50) }}
@@ -310,8 +317,8 @@
                                 <h5 class="mb-0">Daftar Mahasiswa yang Layak Ujian Metodologi</h5>
                             </div>
                             <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle">
+                                <div class="table-responsive tabel-responsive-wrapper">
+                                    <table class="table table-hover align-middle tabel-jadwal tabel-metodologi">
                                         <thead>
                                             <tr>
                                                 <th>Hari</th>
@@ -460,37 +467,71 @@
 
 
     <style>
-        /* Pengaturan umum seluruh tabel jadwal */
-        .tabel-jadwal {
+        /* =========================================
+                                       RESPONSIVE TABLE JADWAL
+                                    ========================================= */
+
+        .tabel-responsive-wrapper {
             width: 100%;
-            table-layout: auto;
-            font-size: 12px;
-            vertical-align: middle;
+            overflow-x: auto;
+            overflow-y: visible;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
         }
 
-        /* Semua header tabel */
+        /* Tabel utama */
+        .tabel-jadwal {
+            width: 100%;
+            min-width: 1500px;
+            table-layout: auto;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+            vertical-align: middle;
+            margin-bottom: 0;
+        }
+
+        .tabel-jadwal .kolom-nama {
+            min-width: 180px;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: normal;
+        }
+
+        /* Header */
         .tabel-jadwal thead th {
             font-size: 12px;
             font-weight: 700;
-            padding: 10px 8px;
-            white-space: normal;
+            padding: 12px 10px;
+            white-space: nowrap;
             vertical-align: middle;
             text-align: center;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
         }
 
-        /* Semua isi tabel */
+        /* Isi tabel */
         .tabel-jadwal tbody td {
             font-size: 12px;
-            padding: 8px;
+            padding: 10px;
             white-space: normal;
             overflow-wrap: anywhere;
             vertical-align: middle;
             line-height: 1.5;
         }
 
-        /* Kolom NPM agar tidak terpotong */
+        /* Kolom yang perlu tetap satu baris */
+        .tabel-jadwal td:nth-child(1),
+        .tabel-jadwal td:nth-child(2),
+        .tabel-jadwal td:nth-child(3),
         .tabel-jadwal td:nth-child(6) {
             white-space: nowrap;
+        }
+
+        /* Kolom judul */
+        .tabel-jadwal td:nth-child(8) {
+            min-width: 200px;
+            max-width: 280px;
         }
 
         /* Kolom dosen penguji */
@@ -498,12 +539,13 @@
             min-width: 230px;
         }
 
+        /* Daftar penguji */
         .tabel-jadwal .penguji-item {
             display: flex;
             align-items: baseline;
             flex-wrap: wrap;
             gap: 4px;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
 
         .tabel-jadwal .penguji-item .badge {
@@ -518,15 +560,15 @@
             overflow-wrap: anywhere;
         }
 
-        /* Badge lainnya */
+        /* Badge */
         .tabel-jadwal .badge {
             font-size: 10px;
+            padding: 5px 7px;
         }
 
-        /* Tombol aksi */
-        /* Tombol aksi tersusun vertikal */
+        /* Kolom aksi */
         .tabel-jadwal td:last-child {
-            min-width: 110px;
+            min-width: 120px;
             white-space: nowrap;
             vertical-align: middle;
         }
@@ -536,13 +578,13 @@
             flex-direction: column;
             align-items: stretch;
             gap: 6px;
-            min-width: 100px;
+            min-width: 110px;
         }
 
         .tabel-jadwal .aksi-jadwal .btn {
             width: 100%;
             font-size: 11px;
-            padding: 5px 7px;
+            padding: 6px 8px;
             margin: 0;
         }
 
@@ -551,17 +593,83 @@
             margin: 0;
         }
 
-        /* Tampilan layar kecil */
-        @media (max-width: 768px) {
+        /* Baris hover */
+        .tabel-jadwal tbody tr:hover {
+            background-color: #f8faff;
+        }
+
+        /* =========================================
+                                       RESPONSIVE TABLET
+                                    ========================================= */
+
+        @media (max-width: 991.98px) {
             .tabel-jadwal {
+                min-width: 1400px;
                 font-size: 11px;
             }
 
             .tabel-jadwal thead th,
             .tabel-jadwal tbody td {
                 font-size: 11px;
-                padding: 6px;
+                padding: 8px;
             }
+        }
+
+        /* =========================================
+                                       RESPONSIVE MOBILE
+                                    ========================================= */
+
+        @media (max-width: 767.98px) {
+            .tabel-responsive-wrapper {
+                margin-left: -5px;
+                margin-right: -5px;
+                width: calc(100% + 10px);
+            }
+
+            .tabel-jadwal {
+                min-width: 1350px;
+                font-size: 11px;
+            }
+
+
+            .tabel-jadwal thead th,
+            .tabel-jadwal tbody td {
+                font-size: 11px;
+                padding: 7px;
+            }
+
+            .tabel-jadwal .penguji-item {
+                gap: 3px;
+            }
+
+            .tabel-jadwal .nama-penguji {
+                font-size: 10px;
+            }
+
+            .tabel-jadwal .aksi-jadwal {
+                min-width: 100px;
+            }
+
+            .tabel-jadwal .aksi-jadwal .btn {
+                font-size: 10px;
+                padding: 5px;
+            }
+        }
+
+        /* =========================================
+                                       TAB NAVIGATION RESPONSIVE
+                                    ========================================= */
+
+        .nav-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-tabs .nav-link {
+            white-space: nowrap;
         }
     </style>
 

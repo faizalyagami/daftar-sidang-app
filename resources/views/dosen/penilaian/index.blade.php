@@ -12,13 +12,105 @@
                 </h5>
             </div>
             <div class="card-body">
+
+                {{-- FILTER PENILAIAN --}}
+                <form action="{{ route('dosen.penilaian.index') }}" method="GET" class="mb-3">
+                    <div class="card border">
+                        <div class="card-header bg-light py-2 px-3">
+                            <small class="fw-bold mb-0">
+                                <i class="bi bi-funnel me-1"></i>Filter Data Sidang
+                            </small>
+                        </div>
+
+                        <div class="card-body py-2 px-3">
+                            <div class="row g-2 align-items-end">
+
+                                {{-- Tanggal --}}
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label for="tanggal" class="form-label small mb-1">Tanggal Sidang</label>
+                                    <input type="date" name="tanggal" id="tanggal" class="form-control form-control-sm"
+                                        value="{{ request('tanggal') }}">
+                                </div>
+
+                                {{-- Periode Akademik --}}
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label for="academic_period_id" class="form-label small mb-1">Periode Akademik</label>
+                                    <select name="academic_period_id" id="academic_period_id"
+                                        class="form-select form-select-sm">
+                                        <option value="">Semua Periode</option>
+                                        @foreach ($periods as $period)
+                                            <option value="{{ $period->id }}"
+                                                {{ request('academic_period_id') == $period->id ? 'selected' : '' }}>
+                                                {{ $period->semester }} {{ $period->tahun_akademik }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                {{-- Gelombang --}}
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label for="gelombang_id" class="form-label small mb-1">Gelombang (Term)</label>
+                                    <select name="gelombang_id" id="gelombang_id" class="form-select form-select-sm">
+                                        <option value="">Semua Gelombang</option>
+                                        @foreach ($gelombangs as $gelombang)
+                                            <option value="{{ $gelombang->id }}"
+                                                {{ request('gelombang_id') == $gelombang->id ? 'selected' : '' }}>
+                                                {{ $gelombang->name }}
+                                                ({{ $gelombang->academicPeriod->semester ?? '' }}
+                                                {{ $gelombang->academicPeriod->tahun_akademik ?? '' }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                {{-- NPM --}}
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label for="npm" class="form-label small mb-1">NPM Mahasiswa</label>
+                                    <input type="text" name="npm" id="npm" class="form-control form-control-sm"
+                                        placeholder="Masukkan NPM" value="{{ request('npm') }}">
+                                </div>
+
+                                {{-- Status Penilaian --}}
+                                <div class="col-6 col-md-4 col-lg-2">
+                                    <label for="status" class="form-label small mb-1">Status Penilaian</label>
+                                    <select name="status" id="status" class="form-select form-select-sm">
+                                        <option value="">Semua Status</option>
+                                        <option value="belum" {{ request('status') == 'belum' ? 'selected' : '' }}>
+                                            Belum Dinilai
+                                        </option>
+                                        <option value="siap" {{ request('status') == 'siap' ? 'selected' : '' }}>
+                                            Siap Dinilai
+                                        </option>
+                                        <option value="selesai" {{ request('status') == 'selesai' ? 'selected' : '' }}>
+                                            Selesai
+                                        </option>
+                                    </select>
+                                </div>
+
+                                {{-- Tombol Aksi --}}
+                                <div class="col-6 col-md-4 col-lg-2 d-flex gap-1">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        <i class="bi bi-search"></i> Cari
+                                    </button>
+
+                                    <a href="{{ route('dosen.penilaian.index') }}"
+                                        class="btn btn-outline-secondary btn-sm w-100">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                {{-- END FILTER --}}
+
                 @if ($jadwal->isEmpty())
                     <div class="text-center py-5">
                         <i class="bi bi-inbox fs-1 text-muted"></i>
-                        <p class="text-muted mt-2">Belum ada jadwal sidang yang harus dinilai</p>
-                        <a href="{{ route('dosen.dashboard') }}" class="btn btn-primary mt-3">
-                            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
-                        </a>
+                        <p class="text-muted mt-2">
+                            Tidak ditemukan jadwal sidang sesuai filter.
+                        </p>
                     </div>
                 @else
                     <div class="table-responsive">
