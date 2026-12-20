@@ -185,10 +185,12 @@
                                             ->where('jenis_dokumen', 'berkas_skripsi')
                                             ->first();
                                     @endphp
-                                    @if ($berkasSkripsi)
-                                        <a href="{{ Storage::url($berkasSkripsi->file_path) }}" target="_blank"
-                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-file-pdf"></i> Lihat File Skripsi
+                                    @if ($berkasSkripsi->link_url)
+                                        <a href="{{ $berkasSkripsi->link_url }}" target="_blank" rel="noopener noreferrer"
+                                            class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-google me-1"></i>
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>
+                                            Lihat File Skripsi (Google Drive)
                                         </a>
                                     @else
                                         <span class="text-muted">Tidak ada file skripsi</span>

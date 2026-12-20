@@ -140,6 +140,8 @@ Route::middleware(['auth'])->prefix('mahasiswa')->name('mahasiswa.')->group(func
         ->name('skripsi-gdrive.edit');
     Route::put('/update-skripsi-gdrive/{id}', [MahasiswaSkripsiGdriveController::class, 'update'])
         ->name('skripsi-gdrive.update');
+
+    Route::get('/riwayat', [MahasiswaController::class, 'history'])->name('history');
 });
 
 Route::middleware(['auth'])->group(function () {

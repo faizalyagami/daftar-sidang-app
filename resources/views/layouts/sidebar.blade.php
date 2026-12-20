@@ -54,15 +54,13 @@
                     $userRole = Auth::user()->role ? Auth::user()->role->role : null;
                 @endphp
 
+                {{-- =============================== ADMIN =============================== --}}
                 @if ($userRole == 'admin')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                             href="{{ route('admin.dashboard') }}">
                             <i class="bi bi-speedometer2"></i>
                             <span>Dashboard</span>
-                            @if (request()->routeIs('admin.dashboard'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -70,9 +68,6 @@
                             href="{{ route('admin.users') }}">
                             <i class="bi bi-people"></i>
                             <span>Kelola User</span>
-                            @if (request()->routeIs('admin.users*'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -80,9 +75,6 @@
                             href="{{ route('admin.mahasiswa.index') }}">
                             <i class="bi bi-mortarboard"></i>
                             <span>Data Mahasiswa</span>
-                            @if (request()->routeIs('admin.mahasiswa*'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -90,9 +82,6 @@
                             href="{{ route('admin.academic-periods.index') }}">
                             <i class="bi bi-calendar-week"></i>
                             <span>Periode Akademik</span>
-                            @if (request()->routeIs('admin.academic-periods*'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -100,9 +89,6 @@
                             href="{{ route('admin.gelombang.index') }}">
                             <i class="bi bi-layers"></i>
                             <span>Master Gelombang</span>
-                            @if (request()->routeIs('admin.gelombang*'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -110,9 +96,6 @@
                             href="{{ route('admin.aspek-penilaian.index') }}">
                             <i class="bi bi-list-check"></i>
                             <span>Aspek Penilaian</span>
-                            @if (request()->routeIs('admin.aspek-penilaian*'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -120,9 +103,6 @@
                             href="{{ route('admin.pendaftaran') }}">
                             <i class="bi bi-file-text"></i>
                             <span>Semua Pendaftaran</span>
-                            @if (request()->routeIs('admin.pendaftaran*'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -139,15 +119,14 @@
                             <span>Jadwal Sidang & Ujian</span>
                         </a>
                     </li>
+
+                    {{-- =============================== REVIEWER =============================== --}}
                 @elseif($userRole == 'reviewer')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('reviewer.dashboard') ? 'active' : '' }}"
                             href="{{ route('reviewer.dashboard') }}">
                             <i class="bi bi-speedometer2"></i>
                             <span>Dashboard Review</span>
-                            @if (request()->routeIs('reviewer.dashboard'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -155,53 +134,150 @@
                             href="{{ route('reviewer.history') }}">
                             <i class="bi bi-clock-history"></i>
                             <span>Riwayat Review</span>
-                            @if (request()->routeIs('reviewer.history'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
+
+                    {{-- =============================== MAHASISWA =============================== --}}
                 @elseif($userRole == 'mahasiswa')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('mahasiswa.dashboard') ? 'active' : '' }}"
                             href="{{ route('mahasiswa.dashboard') }}">
                             <i class="bi bi-speedometer2"></i>
                             <span>Dashboard</span>
-                            @if (request()->routeIs('mahasiswa.dashboard'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
 
+                    @php
+                        $mahasiswaUser = Auth::user()->mahasiswa;
+                        $activePeriodSidebar = \App\Models\AcademicPeriod::getActive();
+                        $skripsiReg = null;
+                        $metodologiReg = null;
+
+                        if ($mahasiswaUser && $activePeriodSidebar) {
+                            $skripsiReg = \App\Models\PendaftaranSkripsi::with('dokumen')
+                                ->where('mahasiswa_id', $mahasiswaUser->id)
+                                ->where('academic_period_id', $activePeriodSidebar->id)
+                                ->whereIn('status', ['pending', 'review', 'approved', 'revision', 'rejected'])
+                                ->latest()
+                                ->first();
+
+                            $metodologiReg = \App\Models\PendaftaranMetodologi::with('dokumen')
+                                ->where('mahasiswa_id', $mahasiswaUser->id)
+                                ->where('academic_period_id', $activePeriodSidebar->id)
+                                ->whereIn('status', ['pending', 'review', 'approved', 'revision', 'rejected'])
+                                ->latest()
+                                ->first();
+                        }
+
+                        $statusLabelMap = [
+                            'pending' => 'Menunggu Review',
+                            'review' => 'Sedang Direview',
+                            'approved' => 'Sudah Disetujui',
+                            'revision' => 'Perlu Revisi',
+                            'rejected' => 'Ditolak',
+                        ];
+
+                        $statusBadgeMap = [
+                            'pending' => 'bg-warning text-dark',
+                            'review' => 'bg-info text-dark',
+                            'approved' => 'bg-success',
+                            'revision' => 'bg-warning text-dark',
+                            'rejected' => 'bg-danger',
+                        ];
+                    @endphp
+
+                    {{-- ============== MENU SIDANG SKRIPSI ============== --}}
+                    @if ($skripsiReg && $skripsiReg->status !== 'revision')
+                        @php
+                            $label = $statusLabelMap[$skripsiReg->status] ?? $skripsiReg->status;
+                            $badge = $statusBadgeMap[$skripsiReg->status] ?? 'bg-secondary';
+                        @endphp
+                        <li class="nav-item">
+                            <a class="nav-link menu-locked" href="#"
+                                onclick="showLockedNotice('Sidang Skripsi', '{{ $label }}'); return false;">
+                                <i class="bi bi-lock-fill"></i>
+                                <span>Sidang Skripsi</span>
+                                <span class="badge {{ $badge }} ms-2"
+                                    style="font-size: 9px;">{{ $label }}</span>
+                            </a>
+                        </li>
+                    @elseif ($skripsiReg && $skripsiReg->status === 'revision')
+                        @php
+                            $isGdrive =
+                                $skripsiReg->dokumen->whereNotNull('link_url')->where('link_url', '!=', '')->count() >
+                                0;
+                            $editRoute = $isGdrive
+                                ? route('mahasiswa.skripsi-gdrive.edit', $skripsiReg->id)
+                                : route('mahasiswa.edit-skripsi', $skripsiReg->id);
+                        @endphp
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('mahasiswa.skripsi-gdrive.edit', 'mahasiswa.edit-skripsi') ? 'active' : '' }}"
+                                href="{{ $editRoute }}">
+                                <i class="bi bi-pencil-square"></i>
+                                <span>Kirim Ulang Skripsi</span>
+                                <span class="badge bg-warning text-dark ms-2" style="font-size: 9px;">Revisi</span>
+                            </a>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('mahasiswa.skripsi-gdrive*') ? 'active' : '' }}"
+                                href="{{ route('mahasiswa.skripsi-gdrive.create') }}">
+                                <i class="bi bi-file-earmark-text"></i>
+                                <span>Sidang Skripsi</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- ============== MENU UJIAN METODOLOGI ============== --}}
+                    @if ($metodologiReg && $metodologiReg->status !== 'revision')
+                        @php
+                            $label = $statusLabelMap[$metodologiReg->status] ?? $metodologiReg->status;
+                            $badge = $statusBadgeMap[$metodologiReg->status] ?? 'bg-secondary';
+                        @endphp
+                        <li class="nav-item">
+                            <a class="nav-link menu-locked" href="#"
+                                onclick="showLockedNotice('Ujian Metodologi', '{{ $label }}'); return false;">
+                                <i class="bi bi-lock-fill"></i>
+                                <span>Ujian Metodologi</span>
+                                <span class="badge {{ $badge }} ms-2"
+                                    style="font-size: 9px;">{{ $label }}</span>
+                            </a>
+                        </li>
+                    @elseif ($metodologiReg && $metodologiReg->status === 'revision')
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('mahasiswa.daftar-metodologi*') ? 'active' : '' }}"
+                                href="{{ route('mahasiswa.daftar-metodologi') }}">
+                                <i class="bi bi-pencil-square"></i>
+                                <span>Kirim Ulang Metodologi</span>
+                                <span class="badge bg-warning text-dark ms-2" style="font-size: 9px;">Revisi</span>
+                            </a>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('mahasiswa.daftar-metodologi*') ? 'active' : '' }}"
+                                href="{{ route('mahasiswa.daftar-metodologi') }}">
+                                <i class="bi bi-book"></i>
+                                <span>Ujian Metodologi</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- Riwayat khusus mahasiswa --}}
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('mahasiswa.skripsi-gdrive*') ? 'active' : '' }}"
-                            href="{{ route('mahasiswa.skripsi-gdrive.create') }}">
-                            <i class="bi bi-file-earmark-text"></i>
-                            <span>Sidang Skripsi</span>
-                            @if (request()->routeIs('mahasiswa.skripsi-gdrive*'))
-                                <span class="nav-indicator"></span>
-                            @endif
+                        <a class="nav-link {{ request()->routeIs('mahasiswa.history') ? 'active' : '' }}"
+                            href="{{ route('mahasiswa.history') }}">
+                            <i class="bi bi-clock-history"></i>
+                            <span>Riwayat Pendaftaran</span>
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('mahasiswa.daftar-metodologi*') ? 'active' : '' }}"
-                            href="{{ route('mahasiswa.daftar-metodologi') }}">
-                            <i class="bi bi-book"></i>
-                            <span>Ujian Metodologi</span>
-                            @if (request()->routeIs('mahasiswa.daftar-metodologi*'))
-                                <span class="nav-indicator"></span>
-                            @endif
-                        </a>
-                    </li>
+                    {{-- =============================== DOSEN =============================== --}}
                 @elseif($userRole == 'dosen')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('dosen.dashboard') ? 'active' : '' }}"
                             href="{{ route('dosen.dashboard') }}">
                             <i class="bi bi-speedometer2"></i>
                             <span>Dashboard</span>
-                            @if (request()->routeIs('dosen.dashboard'))
-                                <span class="nav-indicator"></span>
-                            @endif
                         </a>
                     </li>
                     <li class="nav-item">
@@ -219,6 +295,16 @@
                         </a>
                     </li>
                 @endif
+
+                {{-- Menu Notifikasi (semua role) --}}
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}"
+                        href="{{ route('notifications.index') }}">
+                        <i class="bi bi-bell"></i>
+                        <span>Notifikasi</span>
+                        <span id="sidebarNotifBadge" class="badge bg-danger ms-auto" style="display:none;">0</span>
+                    </a>
+                </li>
             @endauth
         </ul>
     </div>
@@ -272,9 +358,9 @@
                     </tr>
                     <tr>
                         <td><strong>Role</strong></td>
-                        <td>: {{ ucfirst($userRole) }}</td>
+                        <td>: {{ ucfirst($userRole ?? '-') }}</td>
                     </tr>
-                    @if ($userRole == 'mahasiswa' && Auth::user()->mahasiswa)
+                    @if (($userRole ?? null) == 'mahasiswa' && Auth::user()->mahasiswa)
                         <tr>
                             <td><strong>NPM</strong></td>
                             <td>: {{ Auth::user()->mahasiswa->npm ?? '-' }}</td>
@@ -287,7 +373,7 @@
                             <td><strong>IPK</strong></td>
                             <td>: {{ Auth::user()->mahasiswa->ipk ?? '-' }}</td>
                         </tr>
-                    @elseif($userRole == 'dosen' && Auth::user()->dosen)
+                    @elseif(($userRole ?? null) == 'dosen' && Auth::user()->dosen)
                         <tr>
                             <td><strong>NIK</strong></td>
                             <td>: {{ Auth::user()->dosen->nik ?? '-' }}</td>
@@ -301,3 +387,75 @@
         </div>
     </div>
 </div>
+
+<style>
+    .nav-link.menu-locked {
+        opacity: 0.65;
+        cursor: not-allowed;
+        background-color: transparent !important;
+    }
+
+    .nav-link.menu-locked:hover {
+        background-color: rgba(0, 0, 0, 0.03) !important;
+        transform: none !important;
+    }
+</style>
+
+<script>
+    function showLockedNotice(menuName, statusLabel) {
+        const messages = {
+            'Menunggu Review': 'Anda sudah mendaftar dan sedang menunggu review. Tidak dapat mendaftar ulang pada periode yang sama.',
+            'Sedang Direview': 'Pendaftaran Anda sedang direview oleh reviewer. Tidak dapat mendaftar ulang pada periode yang sama.',
+            'Sudah Disetujui': 'Pendaftaran Anda sudah disetujui. Tidak dapat mendaftar ulang pada periode yang sama.',
+            'Ditolak': 'Pendaftaran Anda ditolak. Silakan hubungi admin untuk mendaftar ulang.',
+        };
+        const msg = messages[statusLabel] || 'Anda sudah memiliki pendaftaran aktif pada periode ini.';
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: menuName + ' Terkunci',
+                html: `<div class="text-start">
+                    <p class="mb-2"><strong>Status:</strong> <span class="badge bg-secondary">${statusLabel}</span></p>
+                    <p class="mb-0">${msg}</p>
+                    <p class="mt-2 small text-muted">Lihat detail pendaftaran Anda di halaman Dashboard.</p>
+                </div>`,
+                confirmButtonColor: '#6366f1',
+                confirmButtonText: 'Mengerti'
+            });
+        } else {
+            alert(`${menuName}\nStatus: ${statusLabel}\n\n${msg}`);
+        }
+    }
+</script>
+
+@auth
+    <script>
+        (function() {
+            const badge = document.getElementById('sidebarNotifBadge');
+            if (!badge) return;
+
+            function fetchUnread() {
+                fetch('{{ route('notifications.unread-count') }}', {
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    })
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.count > 0) {
+                            badge.textContent = d.count;
+                            badge.style.display = 'inline-block';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            fetchUnread();
+            setInterval(fetchUnread, 60000);
+        })
+        ();
+    </script>
+@endauth

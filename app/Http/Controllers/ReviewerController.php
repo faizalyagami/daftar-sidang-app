@@ -6,6 +6,7 @@ use App\Models\AcademicPeriod;
 use App\Models\PendaftaranSkripsi;
 use App\Models\PendaftaranMetodologi;
 use App\Models\ReviewerAssignment;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -78,24 +79,25 @@ class ReviewerController extends Controller
     {
         $reviewerId = Auth::id();
         $periodId = $request->get('period_id');
+        $statuses = ['review', 'revision', 'approved', 'rejected'];
 
         // Query skripsi yang sudah selesai (approved, rejected, revision)
-        $skripsiQuery = PendaftaranSkripsi::with('mahasiswa.user')
+        $skripsiQuery = PendaftaranSkripsi::with('mahasiswa.user', 'dokumen')
             ->where('reviewer_id', $reviewerId)
-            ->whereIn('status', ['approved', 'rejected', 'revision']);
+            ->whereIn('status', $statuses);
 
         // Query metodologi yang sudah selesai
-        $metodologiQuery = PendaftaranMetodologi::with('mahasiswa.user')
+        $metodologiQuery = PendaftaranMetodologi::with('mahasiswa.user', 'dokumen')
             ->where('reviewer_id', $reviewerId)
-            ->whereIn('status', ['approved', 'rejected', 'revision']);
+            ->whereIn('status', $statuses);
 
         if ($periodId) {
             $skripsiQuery->where('academic_period_id', $periodId);
             $metodologiQuery->where('academic_period_id', $periodId);
         }
 
-        $skripsi = $skripsiQuery->latest()->get();
-        $metodologi = $metodologiQuery->latest()->get();
+        $skripsi = $skripsiQuery->orderBy('updated_at', 'desc')->get();
+        $metodologi = $metodologiQuery->orderBy('updated_at', 'desc')->get();
 
         $periods = AcademicPeriod::orderBy('tahun_akademik', 'desc')->get();
 
@@ -172,6 +174,8 @@ class ReviewerController extends Controller
 
             // Update status pendaftaran berdasarkan review
             $this->updateStatusFromReviews($pendaftaran);
+
+            NotificationService::reviewResult($pendaftaran, 'skripsi');
 
             // Update assignment status
             ReviewerAssignment::updateOrCreate(
@@ -272,6 +276,8 @@ class ReviewerController extends Controller
         }
 
         $pendaftaran->updateStatusFromReviews();
+
+        NotificationService::reviewResult($pendaftaran, 'metodologi');
 
         ReviewerAssignment::where('pendaftaran_id', $id)
             ->where('pendaftaran_type', 'metodologi')

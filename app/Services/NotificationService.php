@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Notification;
 use App\Models\PendaftaranSkripsi;
 use App\Models\PendaftaranMetodologi;
-use App\Models\ReviewerAssignment;
 use App\Models\User;
 
 class NotificationService
@@ -84,18 +83,19 @@ class NotificationService
     }
 
     /* ============================================================
-     * ASSIGN REVIEWER
-     * ============================================================ */
-    public static function reviewerAssigned(ReviewerAssignment $assignment, $pendaftaran, string $type): void
+ * ASSIGN REVIEWER
+ * ============================================================ */
+    public static function reviewerAssigned(int $reviewerId, $pendaftaran, string $type): void
     {
-        $reviewerId = $assignment->reviewer_id;
-        $mahasiswa  = $pendaftaran->mahasiswa;
-        $nama       = $mahasiswa->user->name ?? 'Mahasiswa';
-        $npm        = $mahasiswa->npm ?? '-';
-        $isGdrive   = $type === 'skripsi' ? self::isGdrive($pendaftaran) : false;
+        $mahasiswa = $pendaftaran->mahasiswa;
+        $nama      = $mahasiswa->user->name ?? 'Mahasiswa';
+        $npm       = $mahasiswa->npm ?? '-';
+        $isGdrive  = $type === 'skripsi' ? self::isGdrive($pendaftaran) : false;
 
         $reviewLink = $type === 'skripsi'
-            ? ($isGdrive ? route('reviewer.skripsi-gdrive.review', $pendaftaran->id) : route('reviewer.skripsi.review', $pendaftaran->id))
+            ? ($isGdrive
+                ? route('reviewer.skripsi-gdrive.review', $pendaftaran->id)
+                : route('reviewer.skripsi.review', $pendaftaran->id))
             : route('reviewer.metodologi.review', $pendaftaran->id);
 
         // ke reviewer

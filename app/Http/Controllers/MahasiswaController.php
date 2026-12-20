@@ -13,6 +13,7 @@ use App\Models\FeedbackSkripsi;
 use App\Models\Notification;
 use App\Models\PenilaianSkripsi;
 use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -84,15 +85,19 @@ class MahasiswaController extends Controller
         // REVISI / UPLOAD ULANG
         $revisiSkripsi = [];
         $revisiMetodologi = [];
+        $pendaftaranRevisiSkripsi = null;
+        $isGdriveSkripsi = false;
 
-        $pendaftaranSkripsiAktif = $pendaftaranSkripsi->first();
-        if ($pendaftaranSkripsiAktif && $pendaftaranSkripsiAktif->status == 'revision') {
-            $revisiSkripsi = $pendaftaranSkripsiAktif->getCatatanRevisi();
+        $pendaftaranRevisiSkripsi = $pendaftaranSkripsi->firstWhere('status', 'revision');
+        if ($pendaftaranRevisiSkripsi) {
+            $revisiSkripsi = $pendaftaranRevisiSkripsi->getCatatanRevisi();
+            $isGdriveSkripsi = $pendaftaranRevisiSkripsi->dokumen()
+                ->whereNotNull('link_url')->where('link_url', '!=', '')->exists();
         }
 
-        $pendaftaranMetodologiAktif = $pendaftaranMetodologi->first();
-        if ($pendaftaranMetodologiAktif && $pendaftaranMetodologiAktif->status == 'revision') {
-            $revisiMetodologi = $pendaftaranMetodologiAktif->getCatatanRevisi();
+        $pendaftaranRevisiMetodologi = $pendaftaranMetodologi->firstWhere('status', 'revision');
+        if ($pendaftaranRevisiMetodologi) {
+            $revisiMetodologi = $pendaftaranRevisiMetodologi->getCatatanRevisi();
         }
 
         return view('mahasiswa.dashboard', compact(
@@ -109,7 +114,10 @@ class MahasiswaController extends Controller
             'feedbackPerDosenSkripsi',
             'feedbackPerDosenMetodologi',
             'revisiSkripsi',
-            'revisiMetodologi'
+            'revisiMetodologi',
+            'pendaftaranRevisiSkripsi',
+            'isGdriveSkripsi',
+            'pendaftaranRevisiMetodologi',
         ));
     }
 
@@ -123,10 +131,39 @@ class MahasiswaController extends Controller
                 ->with('error', 'Tidak ada periode aktif. Silakan hubungi admin.');
         }
 
+        $existing = PendaftaranSkripsi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('academic_period_id', $activePeriod->id)
+            ->whereIn('status', ['pending', 'review', 'approved', 'revision', 'rejected'])
+            ->latest()
+            ->first();
+
+        if ($existing) {
+            if ($existing->status === 'revision') {
+                $isGdrive = $existing->dokumen()
+                    ->whereNotNull('link_url')->where('link_url', '!=', '')->exists();
+                $editRoute = $isGdrive
+                    ? route('mahasiswa.skripsi-gdrive.edit', $existing->id)
+                    : route('mahasiswa.edit-skripsi', $existing->id);
+                return redirect($editRoute)
+                    ->with('warning', 'Anda memiliki pendaftaran yang perlu direvisi.');
+            }
+
+            $statusText = [
+                'pending'  => 'menunggu review',
+                'review'   => 'sedang direview',
+                'approved' => 'sudah disetujui',
+                'rejected' => 'ditolak',
+            ][$existing->status] ?? $existing->status;
+
+            return redirect()->route('mahasiswa.dashboard')
+                ->with('warning', "Anda sudah mendaftar sidang skripsi pada periode ini ({$statusText}). Tidak dapat mendaftar ulang.");
+        }
+
         if (!$activePeriod->isSkripsiRegistrationOpen()) {
             return redirect()->route('mahasiswa.dashboard')
                 ->with('error', 'Pendaftaran sidang skripsi sedang ditutup untuk periode ini.');
         }
+
         return view('mahasiswa.daftar-skripsi', compact('activePeriod', 'mahasiswa', 'dosens'));
     }
 
@@ -164,6 +201,16 @@ class MahasiswaController extends Controller
             $mahasiswa = Auth::user()->mahasiswa;
             if (!$mahasiswa) {
                 return redirect()->back()->with('error', 'Data mahasiswa tidak ditemukan.');
+            }
+
+            $existingGuard = PendaftaranSkripsi::where('mahasiswa_id', $mahasiswa->id)
+                ->where('academic_period_id', $activePeriod->id)
+                ->whereIn('status', ['pending', 'review', 'approved'])
+                ->first();
+
+            if ($existingGuard) {
+                return redirect()->route('mahasiswa.dashboard')
+                    ->with('warning', 'Pendaftaran Anda sedang diproses. Tidak dapat submit ulang.');
             }
 
             // Cari ID dosen pembimbing berdasarkan nama
@@ -239,6 +286,8 @@ class MahasiswaController extends Controller
                 }
             }
 
+            NotificationService::newSkripsi($pendaftaran);
+
             return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran skripsi berhasil dikirim');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -260,6 +309,31 @@ class MahasiswaController extends Controller
         }
 
         $mahasiswa = Auth::user()->mahasiswa;
+
+        $existing = PendaftaranMetodologi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('academic_period_id', $activePeriod->id)
+            ->whereIn('status', ['pending', 'review', 'approved', 'revision', 'rejected'])
+            ->latest()
+            ->first();
+
+        if ($existing) {
+            $statusText = [
+                'pending'  => 'menunggu review',
+                'review'   => 'sedang direview',
+                'approved' => 'sudah disetujui',
+                'revision' => 'perlu revisi',
+                'rejected' => 'ditolak',
+            ][$existing->status] ?? $existing->status;
+
+            return redirect()->route('mahasiswa.dashboard')
+                ->with('warning', "Anda sudah mendaftar ujian metodologi pada periode ini ({$statusText}). Tidak dapat mendaftar ulang.");
+        }
+
+        if (!$activePeriod->isMetodologiRegistrationOpen()) {
+            return redirect()->route('mahasiswa.dashboard')
+                ->with('error', 'Pendaftaran ujian metodologi sedang ditutup untuk periode ini.');
+        }
+
 
         $dosens = Dosen::where('is_active', true)->orderBy('name')->get();
 
@@ -288,6 +362,16 @@ class MahasiswaController extends Controller
 
         $mahasiswa = Auth::user()->mahasiswa;
 
+        $existingGuard = PendaftaranMetodologi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('academic_period_id', $activePeriod->id)
+            ->whereIn('status', ['pending', 'review', 'approved'])
+            ->first();
+
+        if ($existingGuard) {
+            return redirect()->route('mahasiswa.dashboard')
+                ->with('warning', 'Pendaftaran metodologi Anda sedang diproses. Tidak dapat submit ulang.');
+        }
+
         // Update no_hp if provided
         if ($request->no_hp) {
             $mahasiswa->update(['no_hp' => $request->no_hp]);
@@ -313,6 +397,8 @@ class MahasiswaController extends Controller
             'data' => json_encode(['status' => 'pending', 'type' => 'metodologi']),
             'is_read' => false
         ]);
+
+        NotificationService::newMetodologi($pendaftaran);
 
         $admins = User::whereHas('role', function ($q) {
             $q->where('role', 'admin');
@@ -454,6 +540,8 @@ class MahasiswaController extends Controller
             'reviewer_notes' => null
         ]);
 
+        NotificationService::revisionSubmitted($pendaftaran, 'skripsi');
+
         return redirect()->route('mahasiswa.dashboard')->with('success', 'Dokumen berhasil diupload ulang. Menunggu review kembali.');
     }
 
@@ -555,5 +643,24 @@ class MahasiswaController extends Controller
             'nilai_akhir' => $penilaian->nilai_akhir,
             'catatan' => $penilaian->catatan,
         ]);
+    }
+
+    public function history()
+    {
+        $mahasiswa = Auth::user()->mahasiswa;
+
+        $skripsi = \App\Models\PendaftaranSkripsi::with(['academicPeriod', 'gelombang', 'reviewer', 'jadwal'])
+            ->where('mahasiswa_id', $mahasiswa->id)
+            ->where('status', '!=', 'belum_daftar')
+            ->latest()
+            ->get();
+
+        $metodologi = \App\Models\PendaftaranMetodologi::with(['academicPeriod', 'reviewer', 'jadwal'])
+            ->where('mahasiswa_id', $mahasiswa->id)
+            ->where('status', '!=', 'belum_daftar')
+            ->latest()
+            ->get();
+
+        return view('mahasiswa.history', compact('skripsi', 'metodologi', 'mahasiswa'));
     }
 }

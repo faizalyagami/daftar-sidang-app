@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PendaftaranSkripsi;
 use App\Models\ReviewDetail;
 use App\Models\ReviewerAssignment;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -101,6 +102,8 @@ class ReviewerSkripsiGdriveController extends Controller
             } else {
                 $pendaftaran->update(['status' => 'rejected']);
             }
+
+            NotificationService::reviewResult($pendaftaran, 'skripsi');
 
             // Update assignment
             ReviewerAssignment::updateOrCreate(

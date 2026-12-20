@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\MahasiswaImport;
 use App\Models\AcademicPeriod;
+use App\Models\ReviewerAssignment;
+use App\Services\NotificationService;
 use App\Services\ReviewerAssignmentService;
 
 class AdminController extends Controller
@@ -404,16 +406,35 @@ class AdminController extends Controller
         // Jika pilih auto assign
         if ($request->assignment_type == 'auto') {
             $result = $this->assignmentService->autoAssign($pendaftaran, $type);
+            $reviewerId = null;
         } else {
-            // Manual assign ke reviewer tertentu
             $request->validate([
                 'reviewer_id' => 'required|exists:users,id'
             ]);
 
+            $reviewerId = $request->reviewer_id;
             $result = $this->assignmentService->manualAssign($pendaftaran, $type, $request->reviewer_id);
         }
 
         if ($result['success']) {
+            // ✅ Ambil reviewer_id terbaru (service sudah update kolom di pendaftaran)
+            $pendaftaran->refresh();
+            $finalReviewerId = $reviewerId ?? $pendaftaran->reviewer_id;
+
+            // ✅ Jika masih null (mis. auto assign tapi service tidak update kolom reviewer_id),
+            //    coba ambil dari ReviewerAssignment terakhir
+            if (!$finalReviewerId) {
+                $assignment = ReviewerAssignment::where('pendaftaran_id', $id)
+                    ->where('pendaftaran_type', $type)
+                    ->latest()
+                    ->first();
+                $finalReviewerId = $assignment->reviewer_id ?? null;
+            }
+
+            if ($finalReviewerId) {
+                NotificationService::reviewerAssigned($finalReviewerId, $pendaftaran, $type);
+            }
+
             return redirect()->route('admin.pendaftaran.' . $type . '.show', $id)
                 ->with('success', $result['message']);
         }

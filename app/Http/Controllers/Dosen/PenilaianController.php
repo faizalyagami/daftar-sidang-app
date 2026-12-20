@@ -48,7 +48,14 @@ class PenilaianController extends Controller
             })
             ->get();
 
-        return view('dosen.penilaian.index', compact('jadwal'));
+        $rekapitulasi = RekapitulasiNilaiSkripsi::whereIn(
+            'jadwal_skripsi_id',
+            $jadwal->pluck('id')
+        )
+            ->get()
+            ->keyBy('jadwal_skripsi_id');
+
+        return view('dosen.penilaian.index', compact('jadwal', 'rekapitulasi'));
     }
 
     public function create($id)

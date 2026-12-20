@@ -71,25 +71,60 @@
                                                     <th>Nama</th>
                                                     <th>Periode</th>
                                                     <th>Judul</th>
+                                                    <th>Sumber</th>
                                                     <th>Status</th>
                                                     <th>Aksi</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 @foreach ($skripsi as $item)
-                                                    <tr>
+                                                    @php
+                                                        $isGdrive =
+                                                            $item->dokumen &&
+                                                            $item->dokumen
+                                                                ->whereNotNull('link_url')
+                                                                ->where('link_url', '!=', '')
+                                                                ->count() > 0;
+                                                        $reviewRoute = $isGdrive
+                                                            ? route('reviewer.skripsi-gdrive.review', $item->id)
+                                                            : route('reviewer.skripsi.review', $item->id);
+
+                                                        $statusConfig = [
+                                                            'review' => [
+                                                                'label' => 'Perlu Review',
+                                                                'class' => 'bg-warning text-dark',
+                                                                'icon' => 'bi-hourglass-split',
+                                                            ],
+                                                            'revision' => [
+                                                                'label' => 'Perlu Revisi',
+                                                                'class' => 'bg-info text-dark',
+                                                                'icon' => 'bi-arrow-repeat',
+                                                            ],
+                                                            'approved' => [
+                                                                'label' => 'Disetujui',
+                                                                'class' => 'bg-success',
+                                                                'icon' => 'bi-check-circle',
+                                                            ],
+                                                            'rejected' => [
+                                                                'label' => 'Ditolak',
+                                                                'class' => 'bg-danger',
+                                                                'icon' => 'bi-x-circle',
+                                                            ],
+                                                        ];
+                                                        $cfg = $statusConfig[$item->status] ?? [
+                                                            'label' => ucfirst($item->status),
+                                                            'class' => 'bg-secondary',
+                                                            'icon' => 'bi-circle',
+                                                        ];
+                                                    @endphp
+                                                    <tr class="{{ $item->status === 'review' ? 'table-warning' : '' }}">
                                                         <td>{{ $item->updated_at->format('d/m/Y H:i') }}</td>
                                                         <td>{{ $item->mahasiswa->npm }}</td>
                                                         <td>{{ $item->mahasiswa->user->name }}</td>
                                                         <td>
                                                             @if ($item->academicPeriod)
-                                                                @php
-                                                                    $badgeClass =
-                                                                        $item->academicPeriod->semester == 'Ganjil'
-                                                                            ? 'bg-primary'
-                                                                            : 'bg-info';
-                                                                @endphp
-                                                                <span class="badge {{ $badgeClass }}">
+                                                                <span
+                                                                    class="badge {{ $item->academicPeriod->semester == 'Ganjil' ? 'bg-primary' : 'bg-info' }}">
                                                                     {{ $item->academicPeriod->semester }}
                                                                     {{ $item->academicPeriod->tahun_akademik }}
                                                                 </span>
@@ -99,34 +134,30 @@
                                                         </td>
                                                         <td>{{ Str::limit($item->judul_skripsi, 50) }}</td>
                                                         <td>
-                                                            @php
-                                                                $statusClass = '';
-                                                                $statusText = '';
-                                                                switch ($item->status) {
-                                                                    case 'approved':
-                                                                        $statusClass = 'bg-success';
-                                                                        $statusText = 'Disetujui';
-                                                                        break;
-                                                                    case 'rejected':
-                                                                        $statusClass = 'bg-danger';
-                                                                        $statusText = 'Ditolak';
-                                                                        break;
-                                                                    case 'revision':
-                                                                        $statusClass = 'bg-warning';
-                                                                        $statusText = 'Revisi';
-                                                                        break;
-                                                                    default:
-                                                                        $statusClass = 'bg-secondary';
-                                                                        $statusText = $item->status;
-                                                                }
-                                                            @endphp
-                                                            <span
-                                                                class="badge {{ $statusClass }}">{{ $statusText }}</span>
+                                                            @if ($isGdrive)
+                                                                <span class="badge bg-danger">
+                                                                    <i class="bi bi-google"></i> GDrive
+                                                                </span>
+                                                            @else
+                                                                <span class="badge bg-secondary">
+                                                                    <i class="bi bi-cloud-upload"></i> Upload
+                                                                </span>
+                                                            @endif
                                                         </td>
                                                         <td>
-                                                            <a href="{{ route('reviewer.skripsi.review', $item->id) }}"
-                                                                class="btn btn-sm btn-outline-primary">
-                                                                <i class="bi bi-eye"></i> Lihat
+                                                            <span class="badge {{ $cfg['class'] }}">
+                                                                <i
+                                                                    class="bi {{ $cfg['icon'] }} me-1"></i>{{ $cfg['label'] }}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <a href="{{ $reviewRoute }}"
+                                                                class="btn btn-sm {{ $item->status === 'review' ? 'btn-primary' : 'btn-outline-primary' }}">
+                                                                @if ($item->status === 'review')
+                                                                    <i class="bi bi-pencil-square"></i> Review
+                                                                @else
+                                                                    <i class="bi bi-eye"></i> Lihat
+                                                                @endif
                                                             </a>
                                                         </td>
                                                     </tr>
@@ -157,40 +188,54 @@
                                             </thead>
                                             <tbody>
                                                 @foreach ($metodologi as $item)
-                                                    <tr>
+                                                    @php
+                                                        $statusConfig = [
+                                                            'review' => [
+                                                                'label' => 'Perlu Review',
+                                                                'class' => 'bg-warning text-dark',
+                                                                'icon' => 'bi-hourglass-split',
+                                                            ],
+                                                            'revision' => [
+                                                                'label' => 'Perlu Revisi',
+                                                                'class' => 'bg-info text-dark',
+                                                                'icon' => 'bi-arrow-repeat',
+                                                            ],
+                                                            'approved' => [
+                                                                'label' => 'Disetujui',
+                                                                'class' => 'bg-success',
+                                                                'icon' => 'bi-check-circle',
+                                                            ],
+                                                            'rejected' => [
+                                                                'label' => 'Ditolak',
+                                                                'class' => 'bg-danger',
+                                                                'icon' => 'bi-x-circle',
+                                                            ],
+                                                        ];
+                                                        $cfg = $statusConfig[$item->status] ?? [
+                                                            'label' => ucfirst($item->status),
+                                                            'class' => 'bg-secondary',
+                                                            'icon' => 'bi-circle',
+                                                        ];
+                                                    @endphp
+                                                    <tr class="{{ $item->status === 'review' ? 'table-warning' : '' }}">
                                                         <td>{{ $item->updated_at->format('d/m/Y H:i') }}</td>
                                                         <td>{{ $item->mahasiswa->npm }}</td>
                                                         <td>{{ $item->mahasiswa->user->name }}</td>
                                                         <td>{{ Str::limit($item->judul_penelitian, 50) }}</td>
                                                         <td>
-                                                            @php
-                                                                $statusClass = '';
-                                                                $statusText = '';
-                                                                switch ($item->status) {
-                                                                    case 'approved':
-                                                                        $statusClass = 'bg-success';
-                                                                        $statusText = 'Disetujui';
-                                                                        break;
-                                                                    case 'rejected':
-                                                                        $statusClass = 'bg-danger';
-                                                                        $statusText = 'Ditolak';
-                                                                        break;
-                                                                    case 'revision':
-                                                                        $statusClass = 'bg-warning';
-                                                                        $statusText = 'Revisi';
-                                                                        break;
-                                                                    default:
-                                                                        $statusClass = 'bg-secondary';
-                                                                        $statusText = $item->status;
-                                                                }
-                                                            @endphp
-                                                            <span
-                                                                class="badge {{ $statusClass }}">{{ $statusText }}</span>
+                                                            <span class="badge {{ $cfg['class'] }}">
+                                                                <i
+                                                                    class="bi {{ $cfg['icon'] }} me-1"></i>{{ $cfg['label'] }}
+                                                            </span>
                                                         </td>
                                                         <td>
                                                             <a href="{{ route('reviewer.metodologi.review', $item->id) }}"
-                                                                class="btn btn-sm btn-outline-primary">
-                                                                <i class="bi bi-eye"></i> Lihat
+                                                                class="btn btn-sm {{ $item->status === 'review' ? 'btn-primary' : 'btn-outline-primary' }}">
+                                                                @if ($item->status === 'review')
+                                                                    <i class="bi bi-pencil-square"></i> Review
+                                                                @else
+                                                                    <i class="bi bi-eye"></i> Lihat
+                                                                @endif
                                                             </a>
                                                         </td>
                                                     </tr>

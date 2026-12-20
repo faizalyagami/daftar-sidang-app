@@ -7,6 +7,7 @@ use App\Models\DokumenSkripsi;
 use App\Models\Dosen;
 use App\Models\PendaftaranSkripsi;
 use App\Models\ReviewDetail;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -79,17 +80,41 @@ class MahasiswaSkripsiGdriveController extends Controller
         return $request->validate($rules, [], $fields);
     }
 
-    /** Form daftar (create) */
     public function create()
     {
         $mahasiswa = Auth::user()->mahasiswa;
         $dosens    = Dosen::active()->orderBy('name')->get();
         $activePeriod = AcademicPeriod::getActive();
+        $statuses = ['pending', 'review', 'approved', 'revision', 'rejected'];
 
         if (!$activePeriod) {
             return redirect()->route('mahasiswa.dashboard')
                 ->with('error', 'Tidak ada periode aktif.');
         }
+
+        $existing = PendaftaranSkripsi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('academic_period_id', $activePeriod->id)
+            ->whereIn('status', $statuses)
+            ->latest()
+            ->first();
+
+        if ($existing) {
+            if ($existing->status == 'revision') {
+                return redirect()->route('mahasiswa.skripsi-gdrive.edit', $existing->id)
+                    ->with('warning', 'Anda memiliki pendaftaran yang perlu direvisi. Silahkan perbarui link Gdrive.');
+            }
+
+            $statusText = [
+                'pending'  => 'menunggu review',
+                'review'   => 'sedang direview',
+                'approved' => 'sudah disetujui',
+                'rejected' => 'ditolak',
+            ][$existing->status] ?? $existing->status;
+
+            return redirect()->route('mahasiswa.dashboard')
+                ->with('warning', "Anda sudah mendaftar sidang skripsi pada periode ini ({$statusText}). Tidak dapat mendaftar ulang.");
+        }
+
         if (!$activePeriod->isSkripsiRegistrationOpen()) {
             return redirect()->route('mahasiswa.dashboard')
                 ->with('error', 'Pendaftaran sidang skripsi sedang ditutup untuk periode ini.');
@@ -112,6 +137,16 @@ class MahasiswaSkripsiGdriveController extends Controller
         $mahasiswa = Auth::user()->mahasiswa;
         if (!$mahasiswa) {
             return redirect()->back()->with('error', 'Data mahasiswa tidak ditemukan.');
+        }
+
+        $existing = PendaftaranSkripsi::where('mahasiswa_id', $mahasiswa->id)
+            ->where('academic_period_id', $activePeriod->id)
+            ->whereIn('status', ['pending', 'review', 'approved'])
+            ->first();
+
+        if ($existing) {
+            return redirect()->route('mahasiswa.dashboard')
+                ->with('warning', 'Pendaftaran Anda sedang diproses. Tidak dapat submit ulang.');
         }
 
         $dosenPembimbing = Dosen::where('name', $request->dosen_pembimbing)->first();
@@ -155,6 +190,8 @@ class MahasiswaSkripsiGdriveController extends Controller
                 ]
             );
         }
+
+        NotificationService::newSkripsi($pendaftaran);
 
         return redirect()->route('mahasiswa.dashboard')
             ->with('success', 'Pendaftaran skripsi (link Google Drive) berhasil dikirim.');
@@ -253,6 +290,8 @@ class MahasiswaSkripsiGdriveController extends Controller
             'status'         => 'review',
             'reviewer_notes' => null,
         ]);
+
+        NotificationService::revisionSubmitted($pendaftaran, 'skripsi');
 
         return redirect()->route('mahasiswa.dashboard')
             ->with('success', 'Link Google Drive berhasil diperbarui. Menunggu review kembali.');

@@ -31,6 +31,8 @@
                                     <th style="min-width: 180px;">Nama Mahasiswa</th>
                                     <th style="min-width: 250px;">Judul Skripsi</th>
                                     <th style="min-width: 140px;">Status Penilaian</th>
+                                    <th style="min-width: 140px;">Nilai Kumulatif</th>
+                                    <th style="min-width: 140px;">Huruf Mutu</th>
                                     <th style="min-width: 220px;">Aksi</th>
                                 </tr>
                             </thead>
@@ -51,6 +53,8 @@
                                         // 1. Jika penilaian sudah selesai -> "Selesai"
                                         // 2. Jika feedback sudah diisi tapi penilaian belum -> "Siap Dinilai"
                                         // 3. Jika feedback belum diisi -> "Belum Dinilai"
+                                        $rekap = $rekapitulasi[$item->id] ?? null;
+
                                         if ($penilaianCompleted) {
                                             $status = 'Selesai';
                                             $statusClass = 'bg-success';
@@ -76,6 +80,37 @@
                                             @elseif($status == 'Belum Dinilai')
                                                 <small class="text-muted d-block mt-1">(Isi feedback terlebih
                                                     dahulu)</small>
+                                            @endif
+                                        </td>
+                                        {{-- Nilai Akhir --}}
+                                        <td class="text-center">
+                                            @if ($rekap)
+                                                <span class="fw-bold text-primary">
+                                                    {{ number_format($rekap->nilai_akhir, 2) }}
+                                                </span>
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
+
+                                        {{-- Huruf Mutu --}}
+                                        <td class="text-center">
+                                            @if ($rekap && $rekap->huruf_mutu)
+                                                @php
+                                                    $warnaMutu = match ($rekap->huruf_mutu) {
+                                                        'A', 'A-' => 'bg-success',
+                                                        'B+', 'B', 'B-' => 'bg-primary',
+                                                        'C+', 'C' => 'bg-warning text-dark',
+                                                        'D', 'E' => 'bg-danger',
+                                                        default => 'bg-secondary',
+                                                    };
+                                                @endphp
+
+                                                <span class="badge {{ $warnaMutu }} fs-5">
+                                                    {{ $rekap->huruf_mutu }}
+                                                </span>
+                                            @else
+                                                <span class="text-muted">-</span>
                                             @endif
                                         </td>
                                         <td>

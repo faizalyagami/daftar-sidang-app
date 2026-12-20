@@ -155,6 +155,30 @@
         }
     </style>
 
+    @if (session('warning'))
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Perhatian:</strong> {{ session('warning') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-x-circle-fill me-2"></i>
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if (session('info'))
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            {{ session('info') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <div class="container-fluid px-4">
         <!-- Welcome Section -->
         <div class="card-custom card border-0 shadow-sm mb-4">
@@ -214,17 +238,54 @@
                                     <strong>Dosen Penguji</strong><br>
                                     @php
                                         $penguji = [];
-                                        if ($jadwalSkripsi->dosen_penguji_1) {
-                                            $penguji[] = $jadwalSkripsi->dosen_penguji_1;
+
+                                        // Penguji ke-1 mengikuti data Dosen Pembimbing
+                                        $penguji1 =
+                                            data_get($jadwalSkripsi, 'pendaftaran.dosen_pembimbing') ??
+                                            $jadwalSkripsi->dosen_penguji_1;
+
+                                        if ($penguji1) {
+                                            $penguji[] = [
+                                                'nama' => $penguji1,
+                                                'label' => 'Penguji ke-1',
+                                                'class' => 'bg-primary',
+                                            ];
                                         }
+
+                                        // Penguji ke-2
                                         if ($jadwalSkripsi->dosen_penguji_2) {
-                                            $penguji[] = $jadwalSkripsi->dosen_penguji_2;
+                                            $penguji[] = [
+                                                'nama' => $jadwalSkripsi->dosen_penguji_2,
+                                                'label' => 'Penguji ke-2',
+                                                'class' => 'bg-success',
+                                            ];
                                         }
+
+                                        // Penguji ke-3
                                         if ($jadwalSkripsi->dosen_penguji_3) {
-                                            $penguji[] = $jadwalSkripsi->dosen_penguji_3;
+                                            $penguji[] = [
+                                                'nama' => $jadwalSkripsi->dosen_penguji_3,
+                                                'label' => 'Penguji ke-3',
+                                                'class' => 'bg-info text-dark',
+                                            ];
                                         }
                                     @endphp
-                                    {{ implode(', ', $penguji) ?: 'Belum ditentukan' }}
+
+                                    @if (count($penguji) > 0)
+                                        @foreach ($penguji as $p)
+                                            <div class="penguji-item mb-2">
+                                                <span class="badge {{ $p['class'] }}">
+                                                    {{ $p['label'] }}
+                                                </span>
+                                                <span class="nama-penguji">
+                                                    {{ $p['nama'] }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    @else
+                                        <span class="text-muted">Belum ditentukan</span>
+                                    @endif
+                                    {{-- {{ implode(', ', $penguji) ?: 'Belum ditentukan' }} --}}
                                 </div>
                                 @if ($jadwalSkripsi->keterangan)
                                     <div class="col-12 mt-2">
@@ -623,21 +684,28 @@
                 <div class="d-flex align-items-start">
                     <i class="bi bi-exclamation-triangle-fill fs-3 me-3 text-warning"></i>
                     <div class="flex-grow-1">
-                        <h5 class="alert-heading mb-2">⚠️ Perhatian! Dokumen Perlu Revisi</h5>
-                        <p class="mb-2">Reviewer meminta Anda untuk mengupload ulang dokumen berikut:</p>
+                        <h5 class="alert-heading mb-2">
+                            <i class="bi bi-bell-fill me-1"></i>
+                            Perhatian! Dokumen Perlu Revisi
+                        </h5>
+                        <p class="mb-2">Reviewer meminta Anda untuk memperbarui dokumen berikut:</p>
                         <ul class="mb-2">
                             @foreach ($revisiSkripsi as $revisi)
                                 <li><strong>{{ $revisi['dokumen'] }}</strong>: {{ $revisi['komentar'] }}</li>
                             @endforeach
                         </ul>
-                        @php
-                            $pendaftaranId = $pendaftaranSkripsi->first() ? $pendaftaranSkripsi->first()->id : null;
-                        @endphp
-                        @if ($pendaftaranId)
-                            <a href="{{ route('mahasiswa.skripsi-gdrive.edit', $pendaftaranId) }}"
-                                class="btn btn-warning btn-sm mt-2">
-                                <i class="bi bi-upload"></i> Upload Ulang Dokumen
-                            </a>
+                        @if ($pendaftaranRevisiSkripsi)
+                            @if ($isGdriveSkripsi)
+                                <a href="{{ route('mahasiswa.skripsi-gdrive.edit', $pendaftaranRevisiSkripsi->id) }}"
+                                    class="btn btn-warning btn-sm mt-2">
+                                    <i class="bi bi-google"></i> Perbarui Link Google Drive
+                                </a>
+                            @else
+                                <a href="{{ route('mahasiswa.edit-skripsi', $pendaftaranRevisiSkripsi->id) }}"
+                                    class="btn btn-warning btn-sm mt-2">
+                                    <i class="bi bi-upload"></i> Upload Ulang Dokumen
+                                </a>
+                            @endif
                         @endif
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>

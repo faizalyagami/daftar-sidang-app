@@ -87,8 +87,18 @@
                                                     @endif
                                                 </td>
                                                 <td class="align-middle text-center">
-                                                    <a href="{{ route('reviewer.skripsi-gdrive.review', $item->id) }}"
-                                                        class="btn btn-sm btn-primary">
+                                                    @php
+                                                        $isGdrive =
+                                                            $item->dokumen &&
+                                                            $item->dokumen
+                                                                ->whereNotNull('link_url')
+                                                                ->where('link_url', '!=', '')
+                                                                ->count() > 0;
+                                                        $route = $isGdrive
+                                                            ? route('reviewer.skripsi-gdrive.review', $item->id)
+                                                            : route('reviewer.skripsi.review', $item->id);
+                                                    @endphp
+                                                    <a href="{{ $route }}" class="btn btn-sm btn-primary">
                                                         <i class="bi bi-pencil-square"></i> Review
                                                     </a>
                                                 </td>

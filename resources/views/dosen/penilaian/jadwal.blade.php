@@ -33,7 +33,7 @@
                                     <th>Nama Mahasiswa</th>
                                     <th>Judul Skripsi</th>
                                     <th>Status Penilaian</th>
-                                    <th>Aksi</th>
+                                    {{-- <th>Aksi</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -65,7 +65,7 @@
                                         <td class="align-middle">
                                             <span class="badge {{ $statusClass }}">{{ $status }}</span>
                                         </td>
-                                        <td class="align-middle">
+                                        {{-- <td class="align-middle">
                                             @if ($penilaian && $penilaian->is_completed)
                                                 <a href="{{ route('dosen.penilaian.create', $item->id) }}"
                                                     class="btn btn-sm btn-info">
@@ -77,7 +77,7 @@
                                                     <i class="bi bi-pencil-square"></i> Beri Nilai
                                                 </a>
                                             @endif
-                                        </td>
+                                        </td> --}}
                                     </tr>
                                 @endforeach
                             </tbody>

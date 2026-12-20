@@ -170,27 +170,61 @@
                                             </td>
 
                                             <td>
-                                                <select name="reviews[{{ $dokumen->jenis_dokumen }}][status]"
-                                                    class="form-select form-select-sm status-select"
-                                                    data-dokumen="{{ $dokumen->jenis_dokumen }}"
-                                                    onchange="toggleKomentar(this)"
-                                                    {{ $isReviewCompleted ? 'disabled' : '' }} required>
-                                                    <option value="" disabled {{ !$review ? 'selected' : '' }}>--
-                                                        Pilih Status --</option>
-                                                    <option value="valid"
-                                                        {{ $review && $review->status == 'valid' ? 'selected' : '' }}>✓
-                                                        Valid</option>
-                                                    <option value="invalid"
-                                                        {{ $review && $review->status == 'invalid' ? 'selected' : '' }}>✗
-                                                        Invalid</option>
-                                                    <option value="reupload"
-                                                        {{ $review && $review->status == 'reupload' ? 'selected' : '' }}>↻
-                                                        Perlu Upload Ulang</option>
-                                                </select>
-                                                @if ($isReviewCompleted && $review && $review->status)
-                                                    <div class="small text-muted mt-1">Status sudah ditetapkan, tidak dapat
-                                                        diubah.</div>
-                                                @endif
+                                                <div class="d-flex flex-column gap-2">
+                                                    <select name="reviews[{{ $dokumen->jenis_dokumen }}][status]"
+                                                        class="form-select form-select-sm status-select"
+                                                        data-dokumen="{{ $dokumen->jenis_dokumen }}"
+                                                        onchange="toggleKomentar(this)"
+                                                        {{ $isReviewCompleted ? 'disabled' : '' }} required>
+
+                                                        <option value="" disabled {{ !$review ? 'selected' : '' }}>
+                                                            -- Pilih Status --
+                                                        </option>
+
+                                                        <option value="valid"
+                                                            {{ $review && $review->status == 'valid' ? 'selected' : '' }}>
+                                                            ✓ Valid
+                                                        </option>
+
+                                                        <option value="invalid"
+                                                            {{ $review && $review->status == 'invalid' ? 'selected' : '' }}>
+                                                            ✗ Invalid
+                                                        </option>
+
+                                                        <option value="reupload"
+                                                            {{ $review && $review->status == 'reupload' ? 'selected' : '' }}>
+                                                            ↻ Perlu Revisi
+                                                        </option>
+                                                    </select>
+
+                                                    {{-- Badge Status --}}
+                                                    <div>
+                                                        <span
+                                                            class="badge status-badge
+                {{ $review && $review->status == 'valid' ? 'bg-success' : '' }}
+                {{ $review && $review->status == 'invalid' ? 'bg-danger' : '' }}
+                {{ $review && $review->status == 'reupload' ? 'bg-warning text-dark' : '' }}
+                {{ !$review || !$review->status ? 'bg-secondary' : '' }}">
+
+                                                            @if ($review && $review->status == 'valid')
+                                                                <i class="bi bi-check-circle-fill me-1"></i> Valid
+                                                            @elseif ($review && $review->status == 'invalid')
+                                                                <i class="bi bi-x-circle-fill me-1"></i> Invalid
+                                                            @elseif ($review && $review->status == 'reupload')
+                                                                <i class="bi bi-arrow-repeat me-1"></i> Perlu Revisi
+                                                            @else
+                                                                <i class="bi bi-hourglass me-1"></i> Belum Dipilih
+                                                            @endif
+                                                        </span>
+                                                    </div>
+
+                                                    @if ($isReviewCompleted && $review && $review->status)
+                                                        <small class="text-muted">
+                                                            <i class="bi bi-lock-fill"></i>
+                                                            Status tidak dapat diubah.
+                                                        </small>
+                                                    @endif
+                                                </div>
                                             </td>
 
                                             <td>
@@ -240,18 +274,59 @@
     <script>
         function toggleKomentar(select) {
             const dokumen = select.getAttribute('data-dokumen');
-            const komentarTextarea = document.querySelector(`.komentar-textarea[data-dokumen="${dokumen}"]`);
 
-            if (select.value === 'invalid' || select.value === 'reupload') {
+            const komentarTextarea = document.querySelector(
+                `.komentar-textarea[data-dokumen="${dokumen}"]`
+            );
+
+            const row = select.closest('td');
+            const badge = row.querySelector('.status-badge');
+
+            // Reset badge
+            badge.className = 'badge status-badge';
+
+            if (select.value === 'valid') {
+                badge.classList.add('bg-success');
+                badge.innerHTML =
+                    '<i class="bi bi-check-circle-fill me-1"></i> Valid';
+
+                komentarTextarea.required = false;
+                komentarTextarea.placeholder =
+                    'Berikan komentar jika diperlukan...';
+
+                komentarTextarea.style.borderColor = '';
+                komentarTextarea.style.backgroundColor = '';
+
+            } else if (select.value === 'invalid') {
+                badge.classList.add('bg-danger');
+                badge.innerHTML =
+                    '<i class="bi bi-x-circle-fill me-1"></i> Invalid';
+
                 komentarTextarea.required = true;
-                komentarTextarea.placeholder = select.value === 'invalid' ?
-                    'Wajib diisi: Jelaskan mengapa link/dokumen ini tidak valid...' :
-                    'Wajib diisi: Jelaskan perbaikan yang diperlukan...';
+                komentarTextarea.placeholder =
+                    'Wajib diisi: Jelaskan mengapa link/dokumen ini tidak valid...';
+
                 komentarTextarea.style.borderColor = '#dc3545';
                 komentarTextarea.style.backgroundColor = '#fff3cd';
+
+            } else if (select.value === 'reupload') {
+                badge.classList.add('bg-warning', 'text-dark');
+                badge.innerHTML =
+                    '<i class="bi bi-arrow-repeat me-1"></i> Perlu Revisi';
+
+                komentarTextarea.required = true;
+                komentarTextarea.placeholder =
+                    'Wajib diisi: Jelaskan perbaikan yang diperlukan...';
+
+                komentarTextarea.style.borderColor = '#ffc107';
+                komentarTextarea.style.backgroundColor = '#fff3cd';
+
             } else {
+                badge.classList.add('bg-secondary');
+                badge.innerHTML =
+                    '<i class="bi bi-hourglass me-1"></i> Belum Dipilih';
+
                 komentarTextarea.required = false;
-                komentarTextarea.placeholder = 'Berikan komentar jika link tidak bisa diakses atau isi tidak sesuai...';
                 komentarTextarea.style.borderColor = '';
                 komentarTextarea.style.backgroundColor = '';
             }
@@ -287,7 +362,7 @@
                         komentar.style.backgroundColor = '#fff3cd';
                         errorMessages.push(
                             `- ${namaDokumen}: komentar wajib diisi (status: ${select.value === 'invalid' ? 'Invalid' : 'Perlu Upload Ulang'})`
-                            );
+                        );
                     }
                 }
             });
