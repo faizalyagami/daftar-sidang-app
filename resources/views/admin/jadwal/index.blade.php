@@ -70,7 +70,7 @@
                         <a class="nav-link active" data-bs-toggle="tab" href="#skripsi">Sidang Skripsi</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" data-bs-toggle="tab" href="#metodologi">Ujian Metodologi</a>
+                        <a class="nav-link" data-bs-toggle="tab" href="#metodologi">Uji Penelitian</a>
                     </li>
                 </ul>
 
@@ -314,7 +314,7 @@
                     <div class="tab-pane" id="metodologi">
                         <div class="card">
                             <div class="card-header-custom d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Daftar Mahasiswa yang Layak Ujian Metodologi</h5>
+                                <h5 class="mb-0">Daftar Mahasiswa yang Layak Uji Penelitian</h5>
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive tabel-responsive-wrapper">
@@ -404,7 +404,7 @@
                                             @empty
                                                 <tr>
                                                     <td colspan="12" class="text-center">Belum ada mahasiswa yang layak
-                                                        ujian metodologi</td>
+                                                        Uji Penelitian</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>
@@ -468,8 +468,8 @@
 
     <style>
         /* =========================================
-                                       RESPONSIVE TABLE JADWAL
-                                    ========================================= */
+                                           RESPONSIVE TABLE JADWAL
+                                        ========================================= */
 
         .tabel-responsive-wrapper {
             width: 100%;
@@ -599,8 +599,8 @@
         }
 
         /* =========================================
-                                       RESPONSIVE TABLET
-                                    ========================================= */
+                                           RESPONSIVE TABLET
+                                        ========================================= */
 
         @media (max-width: 991.98px) {
             .tabel-jadwal {
@@ -616,8 +616,8 @@
         }
 
         /* =========================================
-                                       RESPONSIVE MOBILE
-                                    ========================================= */
+                                           RESPONSIVE MOBILE
+                                        ========================================= */
 
         @media (max-width: 767.98px) {
             .tabel-responsive-wrapper {
@@ -657,8 +657,8 @@
         }
 
         /* =========================================
-                                       TAB NAVIGATION RESPONSIVE
-                                    ========================================= */
+                                           TAB NAVIGATION RESPONSIVE
+                                        ========================================= */
 
         .nav-tabs {
             flex-wrap: nowrap;

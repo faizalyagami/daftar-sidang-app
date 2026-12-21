@@ -68,13 +68,13 @@ class AdminController extends Controller
         $skripsiTerbaru = PendaftaranSkripsi::with('mahasiswa.user')
             ->where('status', '!=', 'belum_daftar')
             ->latest()
-            ->take(10)
+            ->take(5)
             ->get();
 
         $metodologiTerbaru = PendaftaranMetodologi::with('mahasiswa.user')
             ->where('status', "!=", "belum_daftar")
             ->latest()
-            ->take(10)
+            ->take(5)
             ->get();
 
         return view('admin.dashboard', compact(

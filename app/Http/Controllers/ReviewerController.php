@@ -40,7 +40,7 @@ class ReviewerController extends Controller
             ->latest()
             ->get();
 
-        // Ambil pendaftaran metodologi yang diassign ke reviewer ini
+        // Ambil Pendaftaran Uji Penelitian yang diassign ke reviewer ini
         $metodologi = PendaftaranMetodologi::with('mahasiswa.user')
             ->where('reviewer_id', $reviewerId)
             ->whereIn('status', ['review', 'revision'])
@@ -287,7 +287,7 @@ class ReviewerController extends Controller
             ]);
 
         $message = $pendaftaran->status == 'approved'
-            ? 'Semua dokumen valid. Pendaftaran disetujui untuk lanjut ujian metodologi.'
+            ? 'Semua dokumen valid. Pendaftaran disetujui untuk lanjut Uji Penelitian.'
             : 'Review telah disimpan. Mahasiswa akan melakukan perbaikan.';
 
         return redirect()->route('reviewer.dashboard')->with('success', $message);

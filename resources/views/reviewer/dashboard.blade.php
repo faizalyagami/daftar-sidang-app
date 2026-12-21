@@ -117,14 +117,14 @@
                     <div class="card-header-custom">
                         <h5 class="mb-0">
                             <i class="bi bi-book me-2"></i>
-                            Pendaftaran Metodologi
+                            Pendaftaran Uji Penelitian
                         </h5>
                     </div>
                     <div class="card-body p-0">
                         @if ($metodologi->isEmpty())
                             <div class="text-center py-5">
                                 <i class="bi bi-inbox fs-1 text-muted"></i>
-                                <p class="text-muted mt-2">Tidak ada pendaftaran metodologi yang perlu direview</p>
+                                <p class="text-muted mt-2">Tidak ada Pendaftaran Uji Penelitian yang perlu direview</p>
                             </div>
                         @else
                             <div class="table-responsive">

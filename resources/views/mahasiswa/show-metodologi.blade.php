@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Pendaftaran Metodologi')
+@section('title', 'Detail Pendaftaran Uji Penelitian')
 
 @section('content')
     <style>

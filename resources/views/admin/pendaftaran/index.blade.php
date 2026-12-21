@@ -201,7 +201,7 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="metodologi-tab" data-bs-toggle="tab" data-bs-target="#metodologi"
                         type="button" role="tab">
-                        <i class="bi bi-book"></i> Ujian Metodologi
+                        <i class="bi bi-book"></i> Uji Penelitian
                         <span class="badge bg-primary">{{ $metodologi->total() }}</span>
                     </button>
                 </li>

@@ -68,15 +68,15 @@ class NotificationService
 
         self::send($p->mahasiswa->user_id, [
             'type'    => 'pendaftaran_metodologi',
-            'title'   => 'Pendaftaran Metodologi Berhasil Dikirim',
-            'message' => 'Pendaftaran ujian metodologi Anda telah terkirim dan menunggu review.',
+            'title'   => 'Pendaftaran Uji Penelitian Berhasil Dikirim',
+            'message' => 'Pendaftaran Uji Penelitian Anda telah terkirim dan menunggu review.',
             'link'    => route('mahasiswa.show-metodologi', $p->id),
         ]);
 
         self::sendToAdmins([
             'type'    => 'pendaftaran_metodologi_baru',
-            'title'   => 'Pendaftaran Metodologi Baru',
-            'message' => "Mahasiswa {$nama} ({$npm}) telah mendaftar ujian metodologi.",
+            'title'   => 'Pendaftaran Uji Penelitian Baru',
+            'message' => "Mahasiswa {$nama} ({$npm}) telah mendaftar Uji Penelitian.",
             'link'    => route('admin.pendaftaran.metodologi.show', $p->id),
             'data'    => ['npm' => $npm, 'nama' => $nama],
         ]);

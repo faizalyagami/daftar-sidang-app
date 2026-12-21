@@ -38,7 +38,39 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'is_default_password' => false,
                 'is_active' => true,
-            ]
+            ],
+            ['email' => 'anggi.nur@unisba.ac.id'],
+            [
+                'name' => 'Anggi Nur Rahmat, S.Kom',
+                'username' => 'A210473',
+                'password' => Hash::make('A210473'),
+                'is_default_password' => false,
+                'is_active' => true,
+            ],
+            ['email' => 'noer.fitriani@unisba.ac.id'],
+            [
+                'name' => 'Noer Fitriani Prakosa, S.Psi',
+                'username' => 'A180405',
+                'password' => Hash::make('A180405'),
+                'is_default_password' => false,
+                'is_active' => true,
+            ],
+            ['email' => 'muchammad.faisal@unisba.ac.id'],
+            [
+                'name' => 'Muchamamad Faisal Abdillah, S.Kom',
+                'username' => 'A210472',
+                'password' => Hash::make('A210472'),
+                'is_default_password' => false,
+                'is_active' => true,
+            ],
+            ['email' => 'yopi.okta@unisba.ac.id'],
+            [
+                'name' => 'Yopi Okta Setya, S.Kom',
+                'username' => 'A120262',
+                'password' => Hash::make('A120262'),
+                'is_default_password' => false,
+                'is_active' => true,
+            ],
         );
         Role::updateOrCreate(
             ['user_id' => $reviewer->id],

@@ -305,7 +305,7 @@ class MahasiswaController extends Controller
 
         if (!$activePeriod->isMetodologiRegistrationOpen()) {
             return redirect()->route('mahasiswa.dashboard')
-                ->with('error', 'Pendaftaran ujian metodologi sedang ditutup untuk periode ini.');
+                ->with('error', 'Pendaftaran Uji Penelitian sedang ditutup untuk periode ini.');
         }
 
         $mahasiswa = Auth::user()->mahasiswa;
@@ -326,12 +326,12 @@ class MahasiswaController extends Controller
             ][$existing->status] ?? $existing->status;
 
             return redirect()->route('mahasiswa.dashboard')
-                ->with('warning', "Anda sudah mendaftar ujian metodologi pada periode ini ({$statusText}). Tidak dapat mendaftar ulang.");
+                ->with('warning', "Anda sudah mendaftar Uji Penelitian pada periode ini ({$statusText}). Tidak dapat mendaftar ulang.");
         }
 
         if (!$activePeriod->isMetodologiRegistrationOpen()) {
             return redirect()->route('mahasiswa.dashboard')
-                ->with('error', 'Pendaftaran ujian metodologi sedang ditutup untuk periode ini.');
+                ->with('error', 'Pendaftaran Uji Penelitian sedang ditutup untuk periode ini.');
         }
 
 
@@ -357,7 +357,7 @@ class MahasiswaController extends Controller
 
         $activePeriod = AcademicPeriod::getActive();
         if (!$activePeriod) {
-            return redirect()->back()->with('error', 'Pendaftaran Ujian Metodologi Penelitian sedang ditutup.');
+            return redirect()->back()->with('error', 'Pendaftaran Uji Penelitian sedang ditutup.');
         }
 
         $mahasiswa = Auth::user()->mahasiswa;
@@ -369,7 +369,7 @@ class MahasiswaController extends Controller
 
         if ($existingGuard) {
             return redirect()->route('mahasiswa.dashboard')
-                ->with('warning', 'Pendaftaran metodologi Anda sedang diproses. Tidak dapat submit ulang.');
+                ->with('warning', 'Pendaftaran Uji Penelitian Anda sedang diproses. Tidak dapat submit ulang.');
         }
 
         // Update no_hp if provided
@@ -391,8 +391,8 @@ class MahasiswaController extends Controller
         Notification::create([
             'user_id' => $mahasiswa->user_id,
             'type' => 'pendaftaran',
-            'title' => 'Pendaftaran Metodologi Berhasil',
-            'message' => 'Pendaftaran ujian metodologi Anda telah dikirim dan sedang menunggu review.',
+            'title' => 'Pendaftaran Uji Penelitian Berhasil',
+            'message' => 'Pendaftaran Uji Penelitian Anda telah dikirim dan sedang menunggu review.',
             'link' => route('mahasiswa.show-metodologi', $pendaftaran->id),
             'data' => json_encode(['status' => 'pending', 'type' => 'metodologi']),
             'is_read' => false
@@ -408,8 +408,8 @@ class MahasiswaController extends Controller
             Notification::create([
                 'user_id' => $admin->id,
                 'type' => 'pendaftaran',
-                'title' => 'Pendaftaran Metodologi Baru',
-                'message' => "Mahasiswa {$mahasiswa->user->name} ({$mahasiswa->npm}) telah mendaftar ujian metodologi.",
+                'title' => 'Pendaftaran Uji Penelitian Baru',
+                'message' => "Mahasiswa {$mahasiswa->user->name} ({$mahasiswa->npm}) telah mendaftar Uji Penelitian.",
                 'link' => route('admin.pendaftaran.metodologi.show', $pendaftaran->id),
                 'data' => json_encode(['npm' => $mahasiswa->npm, 'nama' => $mahasiswa->user->name]),
                 'is_read' => false
@@ -443,7 +443,7 @@ class MahasiswaController extends Controller
             }
         }
 
-        return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran ujian metodologi berhasil dikirim');
+        return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran Uji Penelitian berhasil dikirim');
     }
 
     public function showSkripsi($id)

@@ -22,7 +22,6 @@ class AspekPenilaianSkripsiSeeder extends Seeder
         ];
 
         foreach ($defaults as $row) {
-            // idempotent — jangan sampai duplikat kalau seeder dijalankan ulang
             $exists = DB::table('aspek_penilaian_skripsis')
                 ->where('kategori', $row['kategori'])
                 ->where('nama_aspek', $row['nama_aspek'])

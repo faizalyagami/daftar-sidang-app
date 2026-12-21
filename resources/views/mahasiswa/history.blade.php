@@ -57,7 +57,7 @@
                     <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="tab" href="#tab-metodologi">
                             <i class="bi bi-book me-1"></i>
-                            Ujian Metodologi ({{ $metodologi->count() }})
+                            Uji Penelitian ({{ $metodologi->count() }})
                         </a>
                     </li>
                 </ul>
@@ -240,7 +240,7 @@
                         @empty
                             <div class="text-center text-muted py-5">
                                 <i class="bi bi-inbox fs-1"></i>
-                                <p class="mt-2 mb-0">Belum ada riwayat pendaftaran metodologi.</p>
+                                <p class="mt-2 mb-0">Belum ada riwayat Pendaftaran Uji Penelitian.</p>
                             </div>
                         @endforelse
                     </div>

@@ -188,7 +188,7 @@ class JadwalController extends Controller
             'status' => 'terjadwal'
         ]);
 
-        return redirect()->route('admin.jadwal.index')->with('success', 'Jadwal ujian metodologi berhasil ditambahkan.');
+        return redirect()->route('admin.jadwal.index')->with('success', 'Jadwal Uji Penelitian berhasil ditambahkan.');
     }
 
     public function editSkripsi($id)

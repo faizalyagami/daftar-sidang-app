@@ -228,7 +228,7 @@
                         </li>
                     @endif
 
-                    {{-- ============== MENU UJIAN METODOLOGI ============== --}}
+                    {{-- ============== MENU Uji Penelitian ============== --}}
                     @if ($metodologiReg && $metodologiReg->status !== 'revision')
                         @php
                             $label = $statusLabelMap[$metodologiReg->status] ?? $metodologiReg->status;
@@ -236,9 +236,9 @@
                         @endphp
                         <li class="nav-item">
                             <a class="nav-link menu-locked" href="#"
-                                onclick="showLockedNotice('Ujian Metodologi', '{{ $label }}'); return false;">
+                                onclick="showLockedNotice('Uji Penelitian', '{{ $label }}'); return false;">
                                 <i class="bi bi-lock-fill"></i>
-                                <span>Ujian Metodologi</span>
+                                <span>Uji Penelitian</span>
                                 <span class="badge {{ $badge }} ms-2"
                                     style="font-size: 9px;">{{ $label }}</span>
                             </a>
@@ -257,7 +257,7 @@
                             <a class="nav-link {{ request()->routeIs('mahasiswa.daftar-metodologi*') ? 'active' : '' }}"
                                 href="{{ route('mahasiswa.daftar-metodologi') }}">
                                 <i class="bi bi-book"></i>
-                                <span>Ujian Metodologi</span>
+                                <span>Uji Penelitian</span>
                             </a>
                         </li>
                     @endif

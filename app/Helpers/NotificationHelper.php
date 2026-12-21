@@ -85,7 +85,7 @@ class NotificationHelper
     }
 
     /**
-     * Notifikasi untuk pendaftaran metodologi baru (ke mahasiswa)
+     * Notifikasi untuk Pendaftaran Uji Penelitian baru (ke mahasiswa)
      */
     public static function metodologiRegistered($mahasiswaId, $pendaftaranId)
     {
@@ -94,8 +94,8 @@ class NotificationHelper
         self::send(
             $mahasiswa->user_id,
             'pendaftaran',
-            'Pendaftaran Metodologi Berhasil',
-            'Pendaftaran ujian metodologi Anda telah dikirim dan sedang menunggu review.',
+            'Pendaftaran Uji Penelitian Berhasil',
+            'Pendaftaran Uji Penelitian Anda telah dikirim dan sedang menunggu review.',
             route('mahasiswa.show-metodologi', $pendaftaranId),
             ['status' => 'pending', 'type' => 'metodologi']
         );
@@ -106,7 +106,7 @@ class NotificationHelper
      */
     public static function newRegistrationToAdmin($mahasiswa, $jenis, $pendaftaranId)
     {
-        $title = $jenis == 'skripsi' ? 'Pendaftaran Skripsi Baru' : 'Pendaftaran Metodologi Baru';
+        $title = $jenis == 'skripsi' ? 'Pendaftaran Skripsi Baru' : 'Pendaftaran Uji Penelitian Baru';
         $message = "Mahasiswa {$mahasiswa->user->name} ({$mahasiswa->npm}) telah mendaftar {$jenis}.";
         $route = $jenis == 'skripsi'
             ? route('admin.pendaftaran.skripsi.show', $pendaftaranId)
@@ -132,7 +132,7 @@ class NotificationHelper
             'revision' => 'Perlu Revisi'
         ];
 
-        $title = $jenis == 'skripsi' ? 'Status Sidang Skripsi' : 'Status Ujian Metodologi';
+        $title = $jenis == 'skripsi' ? 'Status Sidang Skripsi' : 'Status Uji Penelitian';
         $message = "Pendaftaran {$jenis} Anda {$statusText[$status]}.";
 
         if ($reviewerNotes) {
@@ -160,7 +160,7 @@ class NotificationHelper
     {
         $mahasiswa = \App\Models\Mahasiswa::find($mahasiswaId);
 
-        $title = $jenis == 'skripsi' ? 'Jadwal Sidang Skripsi' : 'Jadwal Ujian Metodologi';
+        $title = $jenis == 'skripsi' ? 'Jadwal Sidang Skripsi' : 'Jadwal Uji Penelitian';
         $message = "Jadwal {$jenis} Anda telah ditentukan pada {$tanggal} pukul {$waktu} di ruang {$ruang}.";
 
         $route = $jenis == 'skripsi'

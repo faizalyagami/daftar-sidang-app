@@ -303,7 +303,7 @@
                 <div class="col-md-6">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header-custom">
-                            <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Jadwal Ujian Metodologi</h5>
+                            <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Jadwal Uji Penelitian</h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
@@ -430,7 +430,7 @@
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header-custom">
-                        <h5 class="mb-0"><i class="bi bi-chat-dots me-2"></i>Hasil Feedback Ujian Metodologi</h5>
+                        <h5 class="mb-0"><i class="bi bi-chat-dots me-2"></i>Hasil Feedback Uji Penelitian</h5>
                     </div>
                     <div class="card-body">
                         @if ($nilaiAkhirMetodologi)
@@ -671,7 +671,7 @@
                         @else
                             <div class="empty-state">
                                 <i class="bi bi-inbox"></i>
-                                <p class="mb-0">Belum ada pendaftaran metodologi</p>
+                                <p class="mb-0">Belum ada Pendaftaran Uji Penelitian</p>
                             </div>
                         @endif
                     </div>
@@ -718,7 +718,7 @@
                 <div class="d-flex align-items-start">
                     <i class="bi bi-exclamation-triangle-fill fs-3 me-3 text-warning"></i>
                     <div class="flex-grow-1">
-                        <h5 class="alert-heading mb-2">⚠️ Perhatian! Dokumen Ujian Metodologi Perlu Revisi</h5>
+                        <h5 class="alert-heading mb-2">⚠️ Perhatian! Dokumen Uji Penelitian Perlu Revisi</h5>
                         <p class="mb-2">Reviewer meminta Anda untuk mengupload ulang dokumen berikut:</p>
                         <ul class="mb-2">
                             @foreach ($revisiMetodologi as $revisi)
@@ -808,11 +808,11 @@
                 </div>
             </div>
 
-            <!-- Tabel Pendaftaran Metodologi -->
+            <!-- Tabel Pendaftaran Uji Penelitian -->
             <div class="col-md-6 mb-4">
                 <div class="card-custom card border-0 shadow-sm h-100">
                     <div class="card-header-custom d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="bi bi-book me-2"></i>Pendaftaran Metodologi</h5>
+                        <h5 class="mb-0"><i class="bi bi-book me-2"></i>Pendaftaran Uji Penelitian</h5>
                         <a href="{{ route('mahasiswa.daftar-metodologi') }}" class="btn btn-light btn-sm">
                             <i class="bi bi-plus-circle"></i> Daftar Baru
                         </a>
@@ -821,7 +821,7 @@
                         @if ($pendaftaranMetodologi->isEmpty())
                             <div class="empty-state p-4">
                                 <i class="bi bi-inbox"></i>
-                                <p class="mb-0">Belum ada pendaftaran metodologi</p>
+                                <p class="mb-0">Belum ada Pendaftaran Uji Penelitian</p>
                             </div>
                         @else
                             <div class="table-responsive">

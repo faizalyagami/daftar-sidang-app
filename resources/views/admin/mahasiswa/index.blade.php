@@ -275,7 +275,7 @@
                                             {{ $skripsiStatus['text'] }}
                                         </span>
                                         <div class="status-label mt-2">
-                                            <i class="bi bi-book"></i> UJIAN METODOLOGI
+                                            <i class="bi bi-book"></i> Uji Penelitian
                                         </div>
                                         @php
                                             $metodologiStatus = $mahasiswa->getMetodologiStatus();
