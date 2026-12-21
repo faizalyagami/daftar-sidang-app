@@ -287,18 +287,12 @@ class AdminController extends Controller
 
     public function mahasiswaList(Request $request)
     {
-        // dd($request->all());x
-        $perPage = $request->get('per_page', 20);
+        $perPage = (int) $request->get('per_page', 20);
+        if ($perPage < 1 || $perPage > 100) {
+            $perPage = 20;
+        }
+
         $periodId = $request->get('period_id');
-
-        // if ($periodId) {
-        //     $mahasiswaIds = PendaftaranSkripsi::where('academic_period_id', $periodId)
-        //         ->pluck('mahasiswa_id')
-        //         ->toArray();
-        //     dd($mahasiswaIds);
-        // }
-
-        \Log::info('Period ID: ' . $periodId);
 
         $query = Mahasiswa::with('user', 'pendaftaranSkripsi', 'pendaftaranMetodologi');
 
@@ -310,15 +304,10 @@ class AdminController extends Controller
                     $sub->where('academic_period_id', $periodId);
                 });
             });
-            \Log::info('Jumlah setelah filter: ' . $query->count());
         }
 
         $mahasiswas = $query->orderBy('id', 'desc')->paginate($perPage);
         $periods = AcademicPeriod::orderBy('tahun_akademik', 'desc')->get();
-
-        // \DB::enableQueryLog();
-        // $mahasiswas = $query->latest()->paginate($perPage);
-        // dd(\DB::getQueryLog());
 
         return view('admin.mahasiswa.index', compact('mahasiswas', 'periods'));
     }
