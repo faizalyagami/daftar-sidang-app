@@ -122,9 +122,8 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end user-dropdown">
                     <li>
-                        <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#profileModal">
-                            <i class="bi bi-person-circle"></i>
-                            <span>Profil Saya</span>
+                        <a href="{{ route('profile.show') }}" class="dropdown-item">
+                            <i class="bi bi-person-circle me-2"></i> Profil Saya
                         </a>
                     </li>
                     <li>

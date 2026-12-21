@@ -13,6 +13,7 @@ use App\Http\Controllers\Dosen\PenilaianController;
 use App\Http\Controllers\Dosen\DosenController;
 use App\Http\Controllers\MahasiswaSkripsiGdriveController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewerSkripsiGdriveController;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,6 +42,10 @@ Route::middleware(['auth'])->group(function () {
             return redirect()->route('mahasiswa.dashboard');
         }
     })->name('dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/change-password', [ProfileController::class, 'changePassword'])->name('profile.change-password');
 });
 
 // Admin routes

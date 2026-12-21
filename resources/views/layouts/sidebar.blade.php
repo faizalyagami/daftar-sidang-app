@@ -313,9 +313,13 @@
         <div class="menu-title">ACCOUNT</div>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#profileModal">
+                <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"
+                    href="{{ route('profile.show') }}">
                     <i class="bi bi-person-circle"></i>
                     <span>Profil Saya</span>
+                    @if (request()->routeIs('profile.*'))
+                        <span class="nav-indicator"></span>
+                    @endif
                 </a>
             </li>
             <li class="nav-item">
@@ -331,131 +335,374 @@
     </div>
 </div>
 
-<!-- Modal Profil -->
-<div class="modal fade" id="profileModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Profil Saya</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="text-center mb-3">
-                    <i class="bi bi-person-circle fs-1 text-primary"></i>
-                </div>
-                <table class="table table-borderless">
-                    <tr>
-                        <td width="30%"><strong>Nama</strong></td>
-                        <td>: {{ Auth::user()->name ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Email</strong></td>
-                        <td>: {{ Auth::user()->email ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Username</strong></td>
-                        <td>: {{ Auth::user()->username ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Role</strong></td>
-                        <td>: {{ ucfirst($userRole ?? '-') }}</td>
-                    </tr>
-                    @if (($userRole ?? null) == 'mahasiswa' && Auth::user()->mahasiswa)
-                        <tr>
-                            <td><strong>NPM</strong></td>
-                            <td>: {{ Auth::user()->mahasiswa->npm ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Dosen Wali</strong></td>
-                            <td>: {{ Auth::user()->mahasiswa->dosen_wali ?? '-' }}</td>
-                        </tr>
-                        <tr>
-                            <td><strong>IPK</strong></td>
-                            <td>: {{ Auth::user()->mahasiswa->ipk ?? '-' }}</td>
-                        </tr>
-                    @elseif(($userRole ?? null) == 'dosen' && Auth::user()->dosen)
-                        <tr>
-                            <td><strong>NIK</strong></td>
-                            <td>: {{ Auth::user()->dosen->nik ?? '-' }}</td>
-                        </tr>
-                    @endif
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-            </div>
-        </div>
-    </div>
-</div>
 
 <style>
-    .nav-link.menu-locked {
-        opacity: 0.65;
-        cursor: not-allowed;
-        background-color: transparent !important;
-    }
+    /* ==========================================
+       SIDEBAR MENU LOCKED
+    ========================================== */
 
     .nav-link.menu-locked:hover {
         background-color: rgba(0, 0, 0, 0.03) !important;
         transform: none !important;
     }
+
+    /* ==========================================
+       SIDEBAR UTAMA
+    ========================================== */
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 9999;
+        overflow-y: auto;
+        overflow-x: hidden;
+        transition: transform 0.3s ease;
+    }
+
+    /* ==========================================
+       TOGGLE BUTTON MOBILE
+    ========================================== */
+
+    .sidebar-toggle-mobile {
+        position: fixed !important;
+        top: 15px;
+        left: 15px;
+
+        width: 45px;
+        height: 45px;
+
+        display: none;
+        align-items: center;
+        justify-content: center;
+
+        background: #6366f1;
+        color: #ffffff;
+
+        border: none;
+        border-radius: 10px;
+
+        cursor: pointer;
+
+        z-index: 10001 !important;
+
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-toggle-mobile:hover {
+        background: #4f46e5;
+        transform: scale(1.05);
+    }
+
+    .sidebar-toggle-mobile:focus {
+        outline: 2px solid #a5b4fc;
+        outline-offset: 3px;
+    }
+
+    .sidebar-toggle-mobile i {
+        pointer-events: none;
+    }
+
+    /* ==========================================
+       OVERLAY MOBILE
+    ========================================== */
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+
+        background: rgba(0, 0, 0, 0.5);
+
+        z-index: 9998;
+
+        opacity: 0;
+        visibility: hidden;
+
+        transition: opacity 0.3s ease,
+            visibility 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* ==========================================
+       TOMBOL CLOSE SIDEBAR
+    ========================================== */
+
+    .sidebar-close {
+        position: relative;
+        z-index: 10000;
+        cursor: pointer;
+    }
+
+    /* ==========================================
+       RESPONSIVE MOBILE
+    ========================================== */
+
+    @media (max-width: 991.98px) {
+
+        .sidebar-toggle-mobile {
+            display: flex !important;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+
+            width: 280px;
+            max-width: 85vw;
+
+            height: 100vh;
+            height: 100dvh;
+
+            transform: translateX(-100%);
+
+            z-index: 9999;
+
+            visibility: visible;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            display: block;
+        }
+
+        /* Toggle selalu berada di atas overlay dan sidebar */
+        .sidebar-toggle-mobile {
+            z-index: 10001 !important;
+        }
+
+        /* Sidebar tetap memiliki area scroll sendiri */
+        .sidebar {
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+    }
+
+    /* ==========================================
+       RESPONSIVE DESKTOP
+    ========================================== */
+
+    @media (min-width: 992px) {
+
+        .sidebar-toggle-mobile {
+            display: none !important;
+        }
+
+        .sidebar-overlay {
+            display: none !important;
+        }
+
+        .sidebar {
+            transform: none !important;
+        }
+
+    }
 </style>
 
-<script>
-    function showLockedNotice(menuName, statusLabel) {
-        const messages = {
-            'Menunggu Review': 'Anda sudah mendaftar dan sedang menunggu review. Tidak dapat mendaftar ulang pada periode yang sama.',
-            'Sedang Direview': 'Pendaftaran Anda sedang direview oleh reviewer. Tidak dapat mendaftar ulang pada periode yang sama.',
-            'Sudah Disetujui': 'Pendaftaran Anda sudah disetujui. Tidak dapat mendaftar ulang pada periode yang sama.',
-            'Ditolak': 'Pendaftaran Anda ditolak. Silakan hubungi admin untuk mendaftar ulang.',
-        };
-        const msg = messages[statusLabel] || 'Anda sudah memiliki pendaftaran aktif pada periode ini.';
 
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                icon: 'warning',
-                title: menuName + ' Terkunci',
-                html: `<div class="text-start">
-                    <p class="mb-2"><strong>Status:</strong> <span class="badge bg-secondary">${statusLabel}</span></p>
-                    <p class="mb-0">${msg}</p>
-                    <p class="mt-2 small text-muted">Lihat detail pendaftaran Anda di halaman Dashboard.</p>
-                </div>`,
-                confirmButtonColor: '#6366f1',
-                confirmButtonText: 'Mengerti'
-            });
-        } else {
-            alert(`${menuName}\nStatus: ${statusLabel}\n\n${msg}`);
+{{-- ==========================================
+     SCRIPT: SIDEBAR TOGGLE (tanpa Blade directive)
+========================================== --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const toggle = document.getElementById('sidebarToggleMobile');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const close = document.getElementById('sidebarClose');
+
+        if (!toggle || !sidebar || !overlay) return;
+
+        // Membuka sidebar
+        function openSidebar() {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
-    }
+
+        // Menutup sidebar
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Toggle sidebar
+        toggle.addEventListener('click', function() {
+            if (sidebar.classList.contains('active')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        // Tombol close
+        if (close) {
+            close.addEventListener('click', closeSidebar);
+        }
+
+        // Klik overlay
+        overlay.addEventListener('click', closeSidebar);
+
+        // Tombol Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeSidebar();
+            }
+        });
+
+        // Jika berpindah ke desktop
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 992) {
+                closeSidebar();
+            }
+        });
+
+    });
 </script>
 
+
+{{-- ==========================================
+     SCRIPT: NOTIFIKASI SIDEBAR (khusus login)
+     @auth dipindah ke LUAR <script> agar tidak bocor ke JS
+========================================== --}}
 @auth
     <script>
         (function() {
+
             const badge = document.getElementById('sidebarNotifBadge');
+
             if (!badge) return;
 
             function fetchUnread() {
+
                 fetch('{{ route('notifications.unread-count') }}', {
                         headers: {
                             'Accept': 'application/json'
                         }
                     })
-                    .then(r => r.json())
-                    .then(d => {
-                        if (d.count > 0) {
-                            badge.textContent = d.count;
-                            badge.style.display = 'inline-block';
-                        } else {
-                            badge.style.display = 'none';
+
+                    .then(response => {
+
+                        if (!response.ok) {
+                            throw new Error('Gagal mengambil notifikasi');
                         }
+
+                        return response.json();
+
                     })
-                    .catch(() => {});
+
+                    .then(data => {
+
+                        if (data.count > 0) {
+
+                            badge.textContent = data.count;
+                            badge.style.display = 'inline-block';
+
+                        } else {
+
+                            badge.style.display = 'none';
+
+                        }
+
+                    })
+
+                    .catch(error => {
+                        console.error('Notifikasi:', error);
+                    });
+
             }
 
+            // Ambil notifikasi pertama kali
             fetchUnread();
+
+            // Update setiap 60 detik
             setInterval(fetchUnread, 60000);
+
         })
         ();
     </script>
 @endauth
+
+
+{{-- ==========================================
+     SCRIPT: NOTIFIKASI MENU TERKUNCI
+========================================== --}}
+<script>
+    function showLockedNotice(menuName, statusLabel) {
+
+        const messages = {
+
+            'Menunggu Review': 'Anda sudah mendaftar dan sedang menunggu review. Tidak dapat mendaftar ulang pada periode yang sama.',
+
+            'Sedang Direview': 'Pendaftaran Anda sedang direview oleh reviewer. Tidak dapat mendaftar ulang pada periode yang sama.',
+
+            'Sudah Disetujui': 'Pendaftaran Anda sudah disetujui. Tidak dapat mendaftar ulang pada periode yang sama.',
+
+            'Ditolak': 'Pendaftaran Anda ditolak. Silakan hubungi admin untuk mendaftar ulang.'
+
+        };
+
+        const msg = messages[statusLabel] ||
+            'Anda sudah memiliki pendaftaran aktif pada periode ini.';
+
+        if (typeof Swal !== 'undefined') {
+
+            Swal.fire({
+
+                icon: 'warning',
+
+                title: menuName + ' Terkunci',
+
+                html: `
+                    <div class="text-start">
+
+                        <p class="mb-2">
+                            <strong>Status:</strong>
+                            <span class="badge bg-secondary">
+                                ${statusLabel}
+                            </span>
+                        </p>
+
+                        <p class="mb-0">
+                            ${msg}
+                        </p>
+
+                        <p class="mt-2 small text-muted">
+                            Lihat detail pendaftaran Anda di halaman Dashboard.
+                        </p>
+
+                    </div>
+                `,
+
+                confirmButtonColor: '#6366f1',
+                confirmButtonText: 'Mengerti'
+
+            });
+
+        } else {
+
+            alert(
+                `${menuName}\nStatus: ${statusLabel}\n\n${msg}`
+            );
+
+        }
+
+    }
+</script>
