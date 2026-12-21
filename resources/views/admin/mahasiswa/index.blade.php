@@ -236,7 +236,7 @@
                                                 @foreach ($riwayatSkripsi as $period)
                                                     <span class="badge bg-primary period-badge"
                                                         title="{{ $period }}">{{ $loop->iteration }}</span>
-                                                    <span class="badge bg-primary period-badge">{{ $period }}</span>
+                                                    {{-- <span class="badge bg-primary period-badge">{{ $period }}</span> --}}
                                                 @endforeach
                                             </div>
                                             <i class="bi bi-info-circle info-icon"
@@ -299,7 +299,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
+                            <tr class="no-data">
                                 <td colspan="13" class="text-center py-5">
                                     <i class="bi bi-inbox fs-1 text-muted"></i>
                                     <p class="text-muted mt-2 mb-0">Tidak ada data mahasiswa yang ditemukan</p>
