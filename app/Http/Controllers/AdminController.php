@@ -313,7 +313,7 @@ class AdminController extends Controller
             \Log::info('Jumlah setelah filter: ' . $query->count());
         }
 
-        $mahasiswas = $query->latest()->paginate($perPage);
+        $mahasiswas = $query->orderBy('id', 'desc')->paginate($perPage);
         $periods = AcademicPeriod::orderBy('tahun_akademik', 'desc')->get();
 
         // \DB::enableQueryLog();
