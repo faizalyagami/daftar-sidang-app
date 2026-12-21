@@ -45,7 +45,7 @@ class DosenSeeder extends Seeder
 
         foreach ($dosens as $data) {
             // Buat user untuk dosen
-            $password = $dosens['nik'];
+            $password = $data['nik'];
             $user = User::updateOrCreate(
                 ['email' => $data['email']],
                 [
